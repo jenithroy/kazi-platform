@@ -33,12 +33,6 @@ export function HomeHero() {
             <br className="md:hidden" />
             made by hand in <em className="italic">Nepal</em>.
           </h1>
-          {/* The longer copy and the second button are left out on phones to keep the block narrow. */}
-          <p className="m-0 mt-5 hidden max-w-[34rem] text-pretty font-body text-[1.375rem] leading-snug text-white [text-shadow:0_1px_14px_rgba(2,18,50,0.5)] md:block">
-            Choose a white-label blank, add your branding, and we&rsquo;ll cut, sew and ship it &mdash; from just 100
-            pieces.
-          </p>
-
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/quote"
@@ -46,20 +40,6 @@ export function HomeHero() {
             >
               Get a quote
               <ArrowRight size={18} weight="bold" aria-hidden="true" />
-            </Link>
-            {/* Create by design (/create): your logo on a hoodie in two clicks. Shown from 360px up (two buttons fit one row on a phone from
-                there); "Design it yourself" (the Atelier) stays a tablet-and-up button. */}
-            <Link
-              href="/create"
-              className="hidden h-12 items-center whitespace-nowrap rounded-md border border-white/45 bg-white/10 px-6 font-body text-base font-semibold text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/20 min-[360px]:inline-flex"
-            >
-              Create by design
-            </Link>
-            <Link
-              href="/atelier"
-              className="hidden h-12 items-center whitespace-nowrap rounded-md border border-white/45 bg-white/10 px-6 font-body text-base font-semibold text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/20 md:inline-flex"
-            >
-              Design it yourself
             </Link>
           </div>
         </div>
