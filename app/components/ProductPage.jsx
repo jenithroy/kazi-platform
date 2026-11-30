@@ -230,7 +230,7 @@ export function ProductPage({ slug }) {
               <QtyStepper value={qty} onChange={setQty} min={product.moq} max={10000} step={10} />
             </div>
 
-            <button type="button" onClick={handleAddToBag} className={`${filledButton} mb-3`}>
+            <button type="button" onClick={handleAddToBag} data-artsn-buy className={`${filledButton} mb-3`}>
               <ShoppingBag size={15} strokeWidth={1.5} /> Add to Bag
             </button>
 
