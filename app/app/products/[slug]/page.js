@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { ProductPage } from "@/components/ProductPage";
 import { JsonLd } from "@/components/JsonLd";
 import { products } from "@/lib/products";
@@ -36,11 +35,6 @@ export default async function ProductRoute({ params }) {
         </>
       )}
       <ProductPage key={slug} slug={slug} />
-      {/* Artsn "Design Yours": adds its button under the element marked data-artsn-buy (ProductPage.jsx).
-          Loaded on product pages only, so the third-party script isn't pulled in by admin or account pages. */}
-      {product && (
-        <Script src="https://my.artsn.app/custom/loader.js?shop=cs-c676419e767e605f" strategy="afterInteractive" />
-      )}
     </>
   );
 }
