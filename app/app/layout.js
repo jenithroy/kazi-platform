@@ -47,6 +47,8 @@ export default async function RootLayout({ children }) {
             state only applies when something will actually reveal it again (see globals.css). */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <JsonLd data={siteJsonLd(site)} />
+        {/* Design Yours (Sandbox store) install code: the button on product pages. Keep it last in <head>. */}
+        <script src="https://my.artsn.app/custom/loader.js?shop=cs-c676419e767e605f" defer></script>
       </head>
       <body id="top" className="flex min-h-dvh flex-col">
         <a href="#main-content" className="skip-link">
