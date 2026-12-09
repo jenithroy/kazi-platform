@@ -103,9 +103,9 @@ export const SEO_ROUTES = [
     path: "/collections",
     label: "The Collection",
     group: "Main pages",
-    title: "White-Label Blank Apparel Collection",
+    title: "Blank Apparel Collection — 30 Styles",
     description:
-      "Browse customisable white-label blank apparel — organic cotton tees, heavyweight hoodies, sweatpants, vests and totes. Low-MOQ production from 100 units.",
+      "Thirty wholesale blank styles from the Kazi lookbook: tees, long sleeves, tanks, hoodies, jackets, jeans and sweatpants, each with its spec sheet and size chart. Made to order from 100 units.",
     changeFrequency: "weekly",
     priority: 0.8,
   },
@@ -113,9 +113,9 @@ export const SEO_ROUTES = [
     path: "/lookbook",
     label: "Lookbook",
     group: "Main pages",
-    title: "Apparel Lookbook — Fabric, Fit & Finish",
+    title: "Lookbook — Sep 2026 Summer Collection",
     description:
-      "Explore fabric weights, silhouettes and construction details across knitwear, heavyweight outerwear, bottoms and canvas accessories from the Kazi floor.",
+      "Kazi's Sep 2026 lookbook: thirty blank styles for men, women and unisex, with specifications, fabric weights and size charts, and the PDF to download.",
     changeFrequency: "monthly",
     priority: 0.6,
   },

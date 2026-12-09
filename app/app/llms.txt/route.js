@@ -14,7 +14,7 @@ Kazi Manufacturing is a full-service garment manufacturer based in Kathmandu, Ne
 
 ## Core pages
 
-- [Home](https://kazimanufacturing.com/): Overview of low-MOQ custom clothing manufacturing, white-label blanks, process and the brand.
+- [Home](https://kazimanufacturing.com/): Overview of low-MOQ custom clothing manufacturing, the lookbook blanks, process and the brand.
 - [Manufacturing Services](https://kazimanufacturing.com/heritage/): Full service catalogue — custom cut-and-sew manufacturing (MOQ 100), DTG, screen printing, embroidery, DTF and video editing.
 - [Design Your Garment](https://kazimanufacturing.com/atelier/): Interactive 3D & 2D garment configurator to customise silhouettes, fabrics, colours and artwork placement before requesting a quote.
 - [Create by Design](https://kazimanufacturing.com/create/): Pick a hoodie, t-shirt or sweatpants, give a website or upload a logo, and see the logo embroidered on the garment; the order goes to Kazi, which checks it and confirms the price. Nothing is paid or made until the price is agreed.
@@ -26,8 +26,8 @@ Kazi Manufacturing is a full-service garment manufacturer based in Kathmandu, Ne
 
 ## Browse
 
-- [The Collection](https://kazimanufacturing.com/collections/): White-label blank garments across knitwear, outerwear, bottoms and canvas accessories (180 gsm organic tees, 380 gsm hoodies, 320 gsm sweatpants, utility vests, 12oz canvas totes, work aprons) ready for custom branding from 100 units.
-- [Lookbook](https://kazimanufacturing.com/lookbook/): Fabric, fit and finish by category from the Kathmandu production floor.
+- [The Collection](https://kazimanufacturing.com/collections/): Thirty wholesale blank styles from the Sep 2026 lookbook (men's, women's and unisex tees, long sleeves, tank tops, hoodies, a windcheater jacket, jeans, sweatpants and shorts), each with its specification, fabric weight and size chart, ready for custom branding from 100 units.
+- [Lookbook](https://kazimanufacturing.com/lookbook/): The Sep 2026 Summer Collection lookbook, section by section, with the PDF to download.
 - [Stories & Guides](https://kazimanufacturing.com/stories/): Practical guides on low-MOQ clothing manufacturing, tech packs, GSM fabric weights, sampling and sourcing.
 
 `;

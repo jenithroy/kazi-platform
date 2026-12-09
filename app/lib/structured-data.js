@@ -116,8 +116,9 @@ export function faqJsonLd(story) {
   return faqListJsonLd(storyFaqs(story));
 }
 
+// No Offer: the catalogue carries no prices (every style is quoted), and an Offer without a
+// price is flagged by the rich-result checker.
 export function productJsonLd(product) {
-  const price = product.price.match(/[\d.]+/)?.[0];
   const url = absoluteUrl(canonicalPath(`/products/${product.slug}`));
   return {
     "@context": "https://schema.org",
@@ -127,26 +128,16 @@ export function productJsonLd(product) {
     description: product.description,
     sku: product.slug,
     category: product.category,
-    image: absoluteUrl(product.image),
+    image: [absoluteUrl(product.image), absoluteUrl(product.imageBack)],
     brand: {
       "@type": "Brand",
       name: SITE_NAME,
     },
     manufacturer: { "@id": ORGANIZATION_ID },
-    color: product.colors?.length ? product.colors.map((c) => c.name) : undefined,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "GBP",
-      price,
-      availability: "https://schema.org/InStock",
-      url,
-      seller: { "@id": ORGANIZATION_ID },
-      eligibleQuantity: {
-        "@type": "QuantitativeValue",
-        minValue: product.moq,
-        unitText: "units",
-      },
-    },
+    color: product.colour.name,
+    material: [product.fabric.material, product.fabric.type].filter(Boolean).join(" "),
+    audience: { "@type": "PeopleAudience", suggestedGender: product.range },
+    url,
   };
 }
 
