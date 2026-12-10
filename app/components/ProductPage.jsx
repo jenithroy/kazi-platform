@@ -4,9 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { ArrowLeft, ArrowRight, Box, Check, ChevronDown, ChevronUp, Image as ImageIcon, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Box, ChevronDown, ChevronUp, Image as ImageIcon, ShoppingBag } from "lucide-react";
 import QtyStepper from "@/components/Atelier/QtyStepper";
-import { getProductBySlug, getRelatedProducts } from "@/lib/products";
+import { CARE, getProductBySlug, getRelatedProducts } from "@/lib/products";
 import { stageBackground } from "@/lib/garments";
 import { ProductCard } from "@/components/ProductCard";
 import { useCart } from "@/lib/cart-context";
@@ -33,13 +33,86 @@ const filledButton =
 const outlineButton =
   "inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-pine px-6 font-body text-sm font-semibold tracking-wide text-pine transition-colors hover:bg-pine hover:text-bone";
 
+const SIDES = [
+  { id: "front", label: "Front" },
+  { id: "back", label: "Back" },
+];
+
+function Accordion({ id, title, open, onToggle, children }) {
+  return (
+    <div className="border-b border-pine/15">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={`product-${id}`}
+        className="flex w-full items-center justify-between py-4 text-left font-body text-xs tracking-[0.12em] text-pine uppercase"
+      >
+        <span>{title}</span>
+        {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+      </button>
+      {open && <div id={`product-${id}`} className="pb-4">{children}</div>}
+    </div>
+  );
+}
+
+function BulletList({ items }) {
+  return (
+    <ul className="space-y-1.5">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2 font-body text-sm text-pine-soft">
+          <span className="mt-1 text-moss-deep">•</span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SizeChart({ chart, name }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse font-body text-sm tabular-nums">
+        <caption className="sr-only">{name} measurements in inches</caption>
+        <thead>
+          <tr className="border-b border-pine/15 text-left text-[11px] tracking-[0.1em] text-pine-soft uppercase">
+            <th scope="col" className="py-2 pr-3 font-medium">
+              Inches
+            </th>
+            {chart.sizes.map((size) => (
+              <th key={size} scope="col" className="px-2 py-2 text-center font-medium">
+                {size}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {chart.rows.map((row) => (
+            <tr key={row.label} className="border-b border-pine/10 last:border-b-0">
+              <th scope="row" className="py-2 pr-3 text-left font-normal text-pine">
+                {row.label}
+              </th>
+              {row.values.map((value, index) => (
+                <td key={chart.sizes[index]} className="px-2 py-2 text-center text-pine-soft">
+                  {value}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 font-body text-xs text-pine-soft">Measurements may vary by ±0.5 inches.</p>
+    </div>
+  );
+}
+
 export function ProductPage({ slug }) {
   const product = getProductBySlug(slug);
   const { addItem } = useCart();
 
-  const [colorIndex, setColorIndex] = useState(0);
-  const [size, setSize] = useState(product?.sizes?.[0] ?? null);
+  const [size, setSize] = useState(product?.sizeChart.sizes[0] ?? null);
   const [qty, setQty] = useState(product?.moq ?? 100);
+  const [side, setSide] = useState("front");
   const [viewMode, setViewMode] = useState("image");
   const [openAccordion, setOpenAccordion] = useState("specs");
 
@@ -59,32 +132,35 @@ export function ProductPage({ slug }) {
     );
   }
 
-  const hasColors = product.colors && product.colors.length > 0;
-  const activeColor = hasColors ? product.colors[colorIndex] : null;
   const relatedProducts = getRelatedProducts(product);
+  const showMockup = viewMode === "3d" && product.garmentModel;
 
   const quoteHref = `/quote?details=${encodeURIComponent(
-    `Inquiry for ${product.name}${activeColor ? ` (Colour: ${activeColor.name})` : ""}${size ? `, Size ${size}` : ""}, qty ${qty}`,
+    `Inquiry for ${product.name} (${product.range}, ${product.colour.name})${size ? `, Size ${size}` : ""}, qty ${qty}`,
   )}`;
   const atelierHref = product.garmentModel
-    ? `/atelier?garment=${product.garmentModel}${activeColor ? `&colour=${encodeURIComponent(activeColor.hex)}` : ""}`
+    ? `/atelier?garment=${product.garmentModel}&colour=${encodeURIComponent(product.colour.hex)}`
     : null;
 
+  const fabricLine = [product.fabric.weight, product.fabric.material, product.fabric.type]
+    .filter(Boolean)
+    .join(" · ");
+
   function handleAddToBag() {
-    if (!product) return;
     addItem(
       {
-        id: `${product.slug}-${activeColor?.name ?? "default"}-${size ?? ""}`,
+        id: `${product.slug}-${size ?? ""}`,
         slug: product.slug,
         name: product.name,
         image: product.image,
-        price: product.price,
-        color: activeColor?.name,
+        color: product.colour.name,
         size: size ?? undefined,
       },
       qty,
     );
   }
+
+  const toggle = (id) => setOpenAccordion(openAccordion === id ? null : id);
 
   return (
     <div className="bg-paper">
@@ -107,121 +183,104 @@ export function ProductPage({ slug }) {
 
       <section className="px-6 pb-20 md:px-8">
         <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-2 lg:gap-16">
-          {/* Media */}
-          {/* Behind the garment mockup the card deepens for a pale colour (white, cream, oat), so it keeps
-              its edge instead of disappearing into the card. The product photo keeps the plain card. */}
+          {/* Media: the lookbook's front and back photos, or the Atelier's recolourable mockup. */}
+          {/* Behind the garment mockup the card deepens for a pale colour, so it keeps its edge instead
+              of disappearing into the card. The photos sit on white, like the lookbook page. */}
           <div
-            className="relative aspect-[4/5] overflow-hidden rounded-sm bg-paper-raised transition-colors duration-300"
-            style={
-              viewMode !== "image" && product.garmentModel && activeColor
-                ? { backgroundColor: stageBackground(activeColor.hex, [234, 237, 228]) }
-                : undefined
-            }
+            className="relative aspect-[4/5] overflow-hidden rounded-sm bg-white ring-1 ring-inset ring-pine/10 transition-colors duration-300"
+            style={showMockup ? { backgroundColor: stageBackground(product.colour.hex, [234, 237, 228]) } : undefined}
           >
             {product.garmentModel && (
               <button
                 type="button"
                 onClick={() => setViewMode(viewMode === "image" ? "3d" : "image")}
-                aria-label={viewMode === "image" ? "Switch to 3D preview" : "Switch to product image"}
+                aria-label={viewMode === "image" ? "Switch to the mockup" : "Switch to the photo"}
                 className="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-sm bg-pine text-bone transition-colors hover:bg-moss-deep"
               >
-                {viewMode === "image" ? (
-                  <Box size={16} strokeWidth={1.5} />
-                ) : (
-                  <ImageIcon size={16} strokeWidth={1.5} />
-                )}
+                {viewMode === "image" ? <Box size={16} strokeWidth={1.5} /> : <ImageIcon size={16} strokeWidth={1.5} />}
               </button>
             )}
 
-            {viewMode === "image" || !product.garmentModel ? (
+            {showMockup ? (
+              <GarmentMockup2D garment={product.garmentModel} side={side} colour={product.colour.hex} />
+            ) : (
               <Image
-                src={product.image}
-                alt={product.name}
+                key={side}
+                src={side === "front" ? product.image : product.imageBack}
+                alt={`${product.name}, ${side}`}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"
               />
-            ) : (
-              <GarmentMockup2D
-                garment={product.garmentModel}
-                side="front"
-                colour={activeColor?.hex ?? "#E8E0D0"}
-              />
             )}
+
+            <div
+              role="group"
+              aria-label="Side"
+              className="absolute bottom-3 left-3 z-10 flex rounded-sm bg-white/90 p-0.5 ring-1 ring-pine/15 backdrop-blur"
+            >
+              {SIDES.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setSide(option.id)}
+                  aria-pressed={side === option.id}
+                  className={`h-8 rounded-sm px-3 font-body text-xs font-semibold tracking-wide transition-colors ${
+                    side === option.id ? "bg-pine text-bone" : "text-pine hover:bg-pine/10"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Info */}
           <div className="flex flex-col">
             <span className="mb-2 font-body text-xs tracking-[0.18em] text-moss-deep uppercase">
-              {product.category}
+              {product.range} &middot; {product.category}
             </span>
             <h1 className="mb-2 font-display text-3xl text-pine md:text-4xl">{product.name}</h1>
-            <p className="mb-4 font-body text-base font-medium tabular-nums text-pine-soft">
-              {product.price}
-            </p>
+            <p className="mb-4 font-body text-sm text-pine-soft">{fabricLine}</p>
             <p className="mb-6 max-w-md font-body text-sm leading-relaxed text-pine-soft">
               {product.description}
             </p>
 
-            {hasColors && activeColor && (
-              <div className="mb-5">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="font-body text-xs tracking-[0.12em] text-pine-soft uppercase">
-                    Colour
-                  </span>
-                  <span className="font-body text-xs text-pine">{activeColor.name}</span>
-                </div>
-                <div className="flex flex-wrap gap-2.5">
-                  {product.colors.map((color, index) => (
-                    <button
-                      key={color.name}
-                      type="button"
-                      onClick={() => setColorIndex(index)}
-                      title={color.name}
-                      aria-label={color.name}
-                      aria-pressed={colorIndex === index}
-                      className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition-transform duration-150 ${
-                        colorIndex === index ? "scale-110 border-moss" : "border-pine/15 hover:border-pine/40"
-                      }`}
-                      style={{ backgroundColor: color.hex }}
-                    >
-                      {colorIndex === index && (
-                        <Check
-                          size={12}
-                          strokeWidth={2.5}
-                          className={
-                            ["#FFFFFF", "#E8E0D0", "#F5F3EE"].includes(color.hex) ? "text-pine" : "text-bone"
-                          }
-                        />
-                      )}
-                    </button>
-                  ))}
-                </div>
+            <div className="mb-5">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="font-body text-xs tracking-[0.12em] text-pine-soft uppercase">Colour</span>
+                <span className="font-body text-xs text-pine">{product.colour.name}</span>
               </div>
-            )}
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="h-8 w-8 rounded-full border-2 border-pine/15"
+                  style={{ backgroundColor: product.colour.hex }}
+                />
+                <p className="m-0 font-body text-xs text-pine-soft">
+                  Shown in {product.colour.name.toLowerCase()}. Any colour to order, from {product.moq} pieces.
+                </p>
+              </div>
+            </div>
 
-            {product.sizes && (
-              <div className="mb-5">
-                <span className="mb-2 block font-body text-xs tracking-[0.12em] text-pine-soft uppercase">
-                  Size
-                </span>
-                <div className="flex gap-2">
-                  {product.sizes.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setSize(s)}
-                      aria-pressed={size === s}
-                      className={`h-11 w-11 rounded-sm border font-body text-sm transition-colors duration-150 ${
-                        size === s ? "border-pine bg-pine text-bone" : "border-pine/15 text-pine hover:border-pine/40"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
+            <div className="mb-5">
+              <span className="mb-2 block font-body text-xs tracking-[0.12em] text-pine-soft uppercase">Size</span>
+              <div className="flex flex-wrap gap-2">
+                {product.sizeChart.sizes.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSize(s)}
+                    aria-pressed={size === s}
+                    className={`h-11 min-w-11 rounded-sm border px-2 font-body text-sm transition-colors duration-150 ${
+                      size === s ? "border-pine bg-pine text-bone" : "border-pine/15 text-pine hover:border-pine/40"
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
               </div>
-            )}
+            </div>
 
             <div className="mb-6">
               <span className="mb-2 block font-body text-xs tracking-[0.12em] text-pine-soft uppercase">
@@ -246,48 +305,15 @@ export function ProductPage({ slug }) {
             </div>
 
             <div className="border-t border-pine/15">
-              <div className="border-b border-pine/15">
-                <button
-                  type="button"
-                  onClick={() => setOpenAccordion(openAccordion === "specs" ? null : "specs")}
-                  className="flex w-full items-center justify-between py-4 text-left font-body text-xs tracking-[0.12em] text-pine uppercase"
-                >
-                  <span>Specification &amp; Fit</span>
-                  {openAccordion === "specs" ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                </button>
-                {openAccordion === "specs" && (
-                  <ul className="space-y-1.5 pb-4">
-                    {product.specs.map((spec) => (
-                      <li key={spec} className="flex items-start gap-2 font-body text-sm text-pine-soft">
-                        <span className="mt-1 text-moss-deep">•</span>
-                        <span>{spec}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div className="border-b border-pine/15">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenAccordion(openAccordion === "sustainability" ? null : "sustainability")
-                  }
-                  className="flex w-full items-center justify-between py-4 text-left font-body text-xs tracking-[0.12em] text-pine uppercase"
-                >
-                  <span>Sustainability</span>
-                  {openAccordion === "sustainability" ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                </button>
-                {openAccordion === "sustainability" && (
-                  <ul className="space-y-1.5 pb-4">
-                    {product.sustainability.map((item) => (
-                      <li key={item} className="flex items-start gap-2 font-body text-sm text-pine-soft">
-                        <span className="mt-1 text-moss-deep">•</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <Accordion id="specs" title="Specification & Fit" open={openAccordion === "specs"} onToggle={() => toggle("specs")}>
+                <BulletList items={product.specs} />
+              </Accordion>
+              <Accordion id="sizes" title="Size chart" open={openAccordion === "sizes"} onToggle={() => toggle("sizes")}>
+                <SizeChart chart={product.sizeChart} name={product.name} />
+              </Accordion>
+              <Accordion id="care" title="Care" open={openAccordion === "care"} onToggle={() => toggle("care")}>
+                <BulletList items={CARE} />
+              </Accordion>
             </div>
           </div>
         </div>

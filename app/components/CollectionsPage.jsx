@@ -22,7 +22,7 @@ export function CollectionsView({ activeCategory = "All", onSelectCategory }) {
   return (
     <div className="bg-paper">
       {/* No visible header on purpose; the sr-only h1 keeps the page's heading for screen readers. */}
-      <h1 className="sr-only">The Collection — Customisable White-Label Blank Apparel</h1>
+      <h1 className="sr-only">The Collection — Thirty Blank Apparel Styles from the Lookbook</h1>
 
       <div
         className="sticky z-10 border-y border-pine/15 bg-paper/95 backdrop-blur"

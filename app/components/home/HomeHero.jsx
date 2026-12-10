@@ -4,7 +4,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { BlankRail } from "@/components/home/BlankRail";
 
 // Full-bleed mountain photo with the headline and primary call to action on the sky, the summit
-// just below them, and the white-label blanks along the bottom, so a visitor can choose a product
+// just below them, and the lookbook's blanks along the bottom, so a visitor can choose a product
 // without leaving the first screen. Layout reference: the Vero site — one centred message, one
 // button.
 //

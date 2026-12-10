@@ -2,24 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { Reveal } from "@/components/Reveal";
-import { getProductBySlug, products } from "@/lib/products";
-import { priceLine } from "@/components/home/catalogue";
+import { getProductBySlug, moqLine, products } from "@/lib/products";
 
 // Layout reference: the Antigravity case-study grid — a heading row, then rounded image tiles,
 // each with its title, one line of detail and an arrow underneath (not over the picture: the
 // photos are light, and a dark overlay would smear the product).
 //
-// One tile per product in the catalogue (lib/products.js: each has a real white-label photo, 3:4
-// portraits, so nothing is cropped), each linking to its own product page, plus a closing tile
-// for the full collection.
+// One tile per kind of garment in the lookbook (lib/products.js), each showing one of its
+// products (the lookbook's photos are 3:4 portraits on white, so nothing is cropped) and linking
+// to that product's page, plus a closing tile for the full collection.
 const TILES = [
-  { slug: "organic-crew-tee", title: "T-shirts" },
-  { slug: "long-sleeve-tee", title: "Long sleeves" },
-  { slug: "essential-hoodie", title: "Hoodies" },
-  { slug: "utility-vest", title: "Vests" },
-  { slug: "sweatpants", title: "Pants" },
-  { slug: "work-apron", title: "Aprons" },
-  { slug: "canvas-tote", title: "Tote bags" },
+  { slug: "mens-loose-fit-tee", title: "T-shirts" },
+  { slug: "mens-slim-fit-longsleeve", title: "Long sleeves" },
+  { slug: "mens-slim-fit-tank", title: "Tank tops" },
+  { slug: "unisex-regular-fit-hoodie", title: "Hoodies" },
+  { slug: "unisex-windcheater-jacket", title: "Jackets" },
+  { slug: "unisex-straight-fit-jeans", title: "Jeans" },
+  { slug: "unisex-loose-fit-sweatpants", title: "Sweatpants" },
 ].map((tile) => ({ ...tile, product: getProductBySlug(tile.slug) }));
 
 const ringOnFocus =
@@ -32,12 +31,12 @@ function Tile({ tile, index }) {
       delay={(index % 4) * 80}
       className={`group relative flex flex-col gap-3 rounded-[1.25rem] md:rounded-[1.75rem] ${ringOnFocus}`}
     >
-      {/* The hairline (an overlay, so the photo can't cover it) keeps a photo with a white
-          background, like the vest, reading as a tile against the white section. */}
+      {/* The hairline (an overlay, so the photo can't cover it) keeps the white-backed photo
+          reading as a tile against the white section. */}
       <div className="relative aspect-[3/4] overflow-hidden rounded-[1.25rem] bg-paper-raised after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-pine/10 after:content-[''] md:rounded-[1.75rem]">
         <Image
           src={tile.product.image}
-          alt={`${tile.product.name} — custom white-label ${tile.title.toLowerCase()} blank`}
+          alt={`${tile.product.name} — a blank from the ${tile.title.toLowerCase()} range`}
           fill
           sizes="(min-width: 768px) 24vw, 46vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
@@ -51,7 +50,7 @@ function Tile({ tile, index }) {
             </Link>
           </h3>
           <p className="m-0 mt-1.5 font-body text-[0.875rem] text-pine-soft md:text-[0.9375rem]">
-            {priceLine([tile.product])}
+            {moqLine(tile.product)}
           </p>
         </div>
         <span
@@ -75,7 +74,7 @@ function CollectionTile({ index }) {
     >
       <div className="flex items-start justify-between gap-3">
         <p className="m-0 font-body text-xs font-semibold uppercase tracking-[0.16em] text-bone">
-          {products.length} ready-to-order styles
+          {products.length} blank styles
         </p>
         <span
           aria-hidden="true"
