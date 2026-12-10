@@ -21,8 +21,9 @@
 //
 // Every product has a front and a back photo, cut from its lookbook page into
 // public/images/lookbook/<slug>-front.webp and -back.webp: 3:4 portraits on white, the garment
-// centred with a 12% margin. The lookbook's photos are small (about 300px a side), so these are
-// soft on a large screen; drop in bigger files under the same names when the originals turn up.
+// centred with a 12% margin. The lookbook's own photos are small (about 300px a side), so each was
+// upscaled 4x with Real-ESRGAN before cutting (1300px a side here); drop in the originals under the
+// same names when they turn up.
 
 export const CATEGORIES = ["T-shirts", "Long sleeves", "Tank tops", "Hoodies & jackets", "Bottoms"];
 
