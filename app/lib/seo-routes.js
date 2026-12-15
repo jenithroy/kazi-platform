@@ -1,4 +1,4 @@
-import { products } from "@/lib/products";
+import { MOQ, products } from "@/lib/products";
 
 // Default SEO for every code-defined public page. /admin can override the title,
 // description, social image and indexing per path (stored in the seo_pages table); anything
@@ -105,7 +105,7 @@ export const SEO_ROUTES = [
     group: "Main pages",
     title: "Blank Apparel Collection — 30 Styles",
     description:
-      "Thirty wholesale blank styles from the Kazi lookbook: tees, long sleeves, tanks, hoodies, jackets, jeans and sweatpants, each with its spec sheet and size chart. Made to order from 100 units.",
+      "Thirty wholesale blank styles: tees, tanks, long sleeves, hoodies, jackets, jeans and sweatpants. Spec sheets and size charts, made to order from 100 units.",
     changeFrequency: "weekly",
     priority: 0.8,
   },
@@ -176,7 +176,7 @@ export const PRODUCT_ROUTES = products.map((product) => ({
   label: product.name,
   group: "Products",
   title: product.seoTitle || product.name,
-  description: product.description,
+  description: `${product.description} Private label, made to order in Nepal from ${MOQ} units.`,
   image: product.image,
   changeFrequency: "weekly",
   priority: 0.7,
