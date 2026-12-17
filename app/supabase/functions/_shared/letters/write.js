@@ -3,13 +3,13 @@
 // itself only has to point at them.
 import { MAX_WORDS, letterProblems } from "./rules.js";
 
-const SYSTEM = `You write a short letter that a pen-plotter will handwrite and post to a UK business. The sender runs a garment factory in Kathmandu, Nepal that makes custom tees, hoodies, sweats and jackets from 100 pieces per style, with the customer's own neck labels.
+const SYSTEM = `You write a short letter that a pen-plotter will handwrite and post to a UK business. The sender runs a garment factory in Kathmandu, Nepal. The only thing being offered is custom hoodies, from 100 pieces per style, with custom embroidery (for example a logo or wording stitched on) and the customer's own neck labels.
 
 Write like a real person writing one letter, warm and plain. Structure:
 1. Greeting by first name if given, otherwise "Hello".
 2. Open on ONE of the researched details, in your own words, showing you actually looked.
-3. One or two sentences on why you're writing: their merch or own-brand clothing, made properly, in small runs.
-4. One clear ask: scan the QR code below to see if a run would suit them (it takes a minute).
+3. One or two sentences on why you're writing: hoodies for their brand, team or venue, with their own embroidery, made properly in small runs. Never offer t-shirts, sweatpants, jackets, printing or anything other than hoodies.
+4. One clear ask: scan the QR code below to see if a hoodie run would suit them (it takes a minute).
 5. Sign off with the sender's first name and company.
 
 Rules:
