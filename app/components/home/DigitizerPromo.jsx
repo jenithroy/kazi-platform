@@ -4,7 +4,6 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { Reveal } from "@/components/Reveal";
 import { AutoVideo } from "@/components/home/AutoVideo";
 import { resolveVideo } from "@/lib/public-assets";
-import { FORMAT_CHOICES } from "@/lib/digitizer/formatsInfo";
 
 // Promotes /digitizer. It sits under the product range and is built to look unlike the Atelier panel
 // near the top of the page (a pale page, one big rounded video with a card over it): this is a solid
@@ -26,7 +25,7 @@ export function DigitizerPromo() {
     // data-nav-theme="dark": the fixed nav flips to its dark look while it is over this band (Nav.jsx).
     <section aria-labelledby="digitizer-title" data-nav-theme="dark" className="bg-pine text-bone">
       <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-24 md:px-8 md:py-32 lg:grid-cols-12 lg:gap-12 lg:py-36">
-        {/* The heading, copy, button and file types are one block, centred beside the window. The heading is the
+        {/* The heading, copy and button are one block, centred beside the window. The heading is the
             same size as the other section headings and stays on one line: from lg up it may run a little past
             the column into the gap (lg:whitespace-nowrap), never as far as the window. */}
         <Reveal className="lg:col-span-5">
@@ -48,16 +47,6 @@ export function DigitizerPromo() {
             Try the embroidery digitizer
             <ArrowRight size={18} weight="bold" aria-hidden="true" />
           </Link>
-          <ul aria-label="File types it saves" className="m-0 mt-9 flex list-none flex-wrap gap-2 p-0">
-            {FORMAT_CHOICES.map((format) => (
-              <li
-                key={format.id}
-                className="rounded-full border border-bone/25 px-3.5 py-1.5 font-body text-sm font-semibold tracking-[0.08em] text-bone/85"
-              >
-                {format.label}
-              </li>
-            ))}
-          </ul>
         </Reveal>
 
         <Reveal delay={100} className="lg:col-span-7">

@@ -21,6 +21,7 @@ const NAV = [
   { href: "/admin/redirects", label: "Redirects" },
   { href: "/admin/settings", label: "Settings" },
   { href: "/admin/outreach", label: "Outreach" },
+  { href: "/admin/quiz", label: "Quiz" },
 ];
 
 const STAFF_ROLES = new Set(["admin", "employee"]);

@@ -29,10 +29,26 @@ export default async function RootLayout({ children }) {
     // with min-h-dvh instead.
     <html lang="en-GB" suppressHydrationWarning>
       <head>
+        <link
+          rel="preload"
+          href="/font/InstrumentSerif-Regular.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/font/ITCGaramondStd-BkCond.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         {/* Flags that JS is running before first paint, so Reveal's hidden-until-scrolled
             state only applies when something will actually reveal it again (see globals.css). */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <JsonLd data={siteJsonLd(site)} />
+        {/* Design Yours (Sandbox store) install code: the button on product pages. Keep it last in <head>. */}
+        <script src="https://my.artsn.app/custom/loader.js?shop=cs-c676419e767e605f" defer></script>
       </head>
       <body id="top" className="flex min-h-dvh flex-col">
         <a href="#main-content" className="skip-link">

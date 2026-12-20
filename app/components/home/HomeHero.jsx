@@ -4,7 +4,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { BlankRail } from "@/components/home/BlankRail";
 
 // Full-bleed mountain photo with the headline and primary call to action on the sky, the summit
-// just below them, and the white-label blanks along the bottom, so a visitor can choose a product
+// just below them, and the lookbook's blanks along the bottom, so a visitor can choose a product
 // without leaving the first screen. Layout reference: the Vero site — one centred message, one
 // button.
 //
@@ -33,12 +33,6 @@ export function HomeHero() {
             <br className="md:hidden" />
             made by hand in <em className="italic">Nepal</em>.
           </h1>
-          {/* The longer copy and the second button are left out on phones to keep the block narrow. */}
-          <p className="m-0 mt-5 hidden max-w-[34rem] text-pretty font-body text-[1.375rem] leading-snug text-white [text-shadow:0_1px_14px_rgba(2,18,50,0.5)] md:block">
-            Choose a white-label blank, add your branding, and we&rsquo;ll cut, sew and ship it &mdash; from just 100
-            pieces.
-          </p>
-
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/quote"
@@ -46,12 +40,6 @@ export function HomeHero() {
             >
               Get a quote
               <ArrowRight size={18} weight="bold" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/atelier"
-              className="hidden h-12 items-center whitespace-nowrap rounded-md border border-white/45 bg-white/10 px-6 font-body text-base font-semibold text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/20 md:inline-flex"
-            >
-              Design it yourself
             </Link>
           </div>
         </div>

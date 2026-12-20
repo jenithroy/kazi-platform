@@ -48,6 +48,22 @@ export const MAILBOX_STATUS = {
   disconnected: { label: "Disconnected", tone: "neutral" },
 };
 
+export const LETTER_STATUS = {
+  new: { label: "To research", tone: "neutral" },
+  failed: { label: "Research failed", tone: "red" },
+  no_facts: { label: "Nothing checkable", tone: "neutral" },
+  no_address: { label: "No address", tone: "neutral" },
+  inactive: { label: "Company not active", tone: "neutral" },
+  researched: { label: "To write", tone: "blue" },
+  written: { label: "To review", tone: "amber" },
+  needs_edit: { label: "Needs an edit", tone: "red" },
+  approved: { label: "Approved", tone: "green" },
+  rejected: { label: "Rejected", tone: "neutral" },
+  queued: { label: "In Scribeless", tone: "blue" },
+  awaiting_payment: { label: "Awaiting payment", tone: "amber" },
+  sent: { label: "Posted", tone: "green" },
+};
+
 export function ProspectStatus({ status }) {
   const meta = PROSPECT_STATUS[status] ?? { label: status, tone: "neutral" };
   return <Badge tone={meta.tone}>{meta.label}</Badge>;
@@ -78,8 +94,10 @@ export const percent = (part, whole) => (whole ? `${Math.round((part / whole) * 
 
 const SECTIONS = [
   { href: "/admin/outreach", label: "Overview", match: (path) => path === "/admin/outreach" },
+  { href: "/admin/outreach/pipeline", label: "Pipeline", match: (path) => path.startsWith("/admin/outreach/pipeline") },
   { href: "/admin/outreach/prospects", label: "Prospects", match: (path) => /^\/admin\/outreach\/prospect/.test(path) },
   { href: "/admin/outreach/sequences", label: "Sequences", match: (path) => /^\/admin\/outreach\/sequence/.test(path) },
+  { href: "/admin/outreach/letters", label: "Letters", match: (path) => path.startsWith("/admin/outreach/letters") },
   { href: "/admin/outreach/replies", label: "Replies", match: (path) => path.startsWith("/admin/outreach/replies") },
   { href: "/admin/outreach/mailboxes", label: "Mailboxes", match: (path) => /^\/admin\/outreach\/(mailboxes|connect)/.test(path) },
   { href: "/admin/outreach/do-not-contact", label: "Do not contact", match: (path) => path.startsWith("/admin/outreach/do-not-contact") },

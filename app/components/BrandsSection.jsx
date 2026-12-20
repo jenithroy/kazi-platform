@@ -54,8 +54,8 @@ export function BrandsSection({ tone = "dark" }) {
       <div className="mx-auto w-full max-w-[1100px]">
         <Reveal
           as="h2"
-          className={`m-0 text-center font-body text-xs uppercase tracking-[0.18em] ${
-            light ? "text-pine-soft" : "text-bone/70"
+          className={`m-0 text-balance text-center font-body text-lg font-semibold uppercase tracking-[0.14em] md:text-2xl ${
+            light ? "text-pine" : "text-bone"
           }`}
         >
           Brands We Have Worked With

@@ -20,7 +20,7 @@ import {
 // A drifting row of round garment/tool chips (layout reference: the Antigravity homepage). It sits
 // between the video panel and the range grid and is purely decorative. Sixteen chips, repeated
 // twice in the track, with a sine-wave offset whose period divides sixteen — so when the track has
-// moved one copy the pattern lines up again and the loop restarts invisibly.
+// moved one copy the pattern lines up again and the loop restarts invisibly. Not shown on phones.
 const CHIPS = [
   TShirt, Scissors, Hoodie, Ruler, BaseballCap, Needle, Pants, Tag,
   Handbag, Yarn, Sneaker, Stamp, CoatHanger, Package, Dress, Palette,
@@ -44,7 +44,7 @@ const EDGE_FADE = "linear-gradient(to right, transparent, #000 8%, #000 92%, tra
 
 export function ChipsStatement() {
   return (
-    <section className="overflow-hidden bg-paper pb-4 pt-20 md:pb-8 md:pt-28">
+    <section className="hidden overflow-hidden bg-paper pb-8 pt-28 md:block">
       {/* Decorative: it carries no content. */}
       <div
         aria-hidden="true"

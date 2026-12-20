@@ -1,56 +1,35 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
-import { getProductBySlug, products } from "@/lib/products";
-import { priceLine } from "@/components/home/catalogue";
+import { getProductBySlug, moqLine, products } from "@/lib/products";
 
-// The white-label picker at the foot of the hero. MOQs come from the catalogue (lib/products.js)
-// so they can't drift from /collections; the two blank garments deep-link into the Atelier on the
-// white blank (?garment=&colour=, see AtelierPage). Whether prices are printed is decided in
-// catalogue.js.
+// The blank picker at the foot of the hero. MOQs come from the catalogue (lib/products.js) so
+// they can't drift from /collections; the two blank garments deep-link into the Atelier on the
+// lookbook's black (?garment=&colour=, see AtelierPage).
 
-// A white-label blank starts white, so the deep link opens the Atelier on white, matching the photo.
-const ATELIER_COLOUR = "#FFFFFF";
+// The lookbook's blanks are black, so the deep link opens the Atelier on black, matching the photo.
+const ATELIER_COLOUR = "#1A1A1A";
 
-const tee = getProductBySlug("organic-crew-tee");
-const hoodie = getProductBySlug("essential-hoodie");
+const tee = getProductBySlug("mens-loose-fit-tee");
+const hoodie = getProductBySlug("unisex-regular-fit-hoodie");
 
-// Each shows its product's white-label photo from /collections, cropped like the picture cards
-// below.
+// Each shows its product's lookbook photo from /collections, cropped like the picture cards below.
 //
-// Every photo is a 3:4 portrait shown here as a 5:4 crop, so only ~60% of its height is visible:
-// `position` picks that band and is set so the product sits in the middle of it. A product that sits
-// off to one side of its photo is also zoomed (`zoom`) about the edge it leans away from (`origin`),
-// which slides it to the middle of the card. Re-measure these if a photo is replaced.
+// Every photo is a 3:4 portrait with the garment centred and a 12% margin (lib/products.js), shown
+// here as a 5:4 crop, so the middle ~60% of its height is visible: the chest of a top, the hips and
+// thighs of a pair of trousers. `position` picks that band; `zoom` and `origin` are there for a
+// photo that needs sliding. Re-measure these if a photo is replaced.
 const GARMENT_CARDS = [
-  {
-    garment: "t-shirt",
-    title: "Tees",
-    product: tee,
-    position: "50% 44%",
-  },
-  {
-    garment: "hoodie",
-    title: "Hoodies",
-    product: hoodie,
-    position: "50% 61%",
-    zoom: 1.12,
-    origin: "0% 50%",
-  },
+  { garment: "t-shirt", title: "Tees", product: tee, position: "50% 50%" },
+  { garment: "hoodie", title: "Hoodies", product: hoodie, position: "50% 50%" },
 ];
 
-// The tee and hoodie have their own cards above, so the two picture cards are Pants and
-// Totes; "See every blank" covers the rest of the range. Each shows its product's own white-label
+// The tee and hoodie have their own cards above, so the two picture cards are Sweatpants and
+// Jeans; "See every blank" covers the rest of the range. Each shows its product's own lookbook
 // photo (lib/products.js), framed the same way as the cards above.
 const PHOTO_CARDS = [
-  {
-    title: "Pants",
-    product: getProductBySlug("sweatpants"),
-    position: "50% 44%",
-    zoom: 1.12,
-    origin: "1.5% 50%",
-  },
-  { title: "Totes", product: getProductBySlug("canvas-tote"), position: "50% 59%" },
+  { title: "Sweatpants", product: getProductBySlug("unisex-loose-fit-sweatpants"), position: "50% 40%" },
+  { title: "Jeans", product: getProductBySlug("unisex-straight-fit-jeans"), position: "50% 40%" },
 ];
 
 // The title link is stretched over the whole card, so a keyboard-focused card gets the ring
@@ -122,7 +101,7 @@ function GarmentCard({ card, index }) {
         <CardText
           title={card.title}
           href={href}
-          meta={priceLine([card.product])}
+          meta={moqLine(card.product)}
           srSuffix="customise in the Atelier"
         />
       </div>
@@ -138,7 +117,7 @@ function PhotoCard({ card, index }) {
         <CardText
           title={card.title}
           href={`/products/${card.product.slug}`}
-          meta={priceLine([card.product])}
+          meta={moqLine(card.product)}
           srSuffix="view the product"
         />
       </div>
@@ -171,7 +150,7 @@ function AllBlanksCard({ index }) {
           </Link>
         </h3>
         <p className="m-0 mt-2 max-w-[19ch] font-body text-[0.8125rem] leading-snug text-bone">
-          Tees, hoodies, vests, pants, aprons and totes &mdash; all from 100 pieces.
+          Tees, long sleeves, tanks, hoodies, jackets, jeans and sweatpants &mdash; all from 100 pieces.
         </p>
       </div>
     </li>
