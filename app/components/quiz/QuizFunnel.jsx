@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, WhatsappLogo } from "@phosphor-icons/react";
+import { trackQuizComplete } from "@/lib/analytics";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { SITE_EMAIL, SITE_PHONE_DIGITS } from "@/lib/site";
 import { QUIZ_ID } from "@/supabase/functions/_shared/quiz/definition";
@@ -106,6 +107,7 @@ export function QuizFunnel() {
       setPhase("unavailable");
       return;
     }
+    trackQuizComplete(data.result);
     setResult(data.result);
     setPhase("result");
   }
