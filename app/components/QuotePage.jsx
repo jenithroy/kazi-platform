@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Upload, X, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { trackQuoteSent } from "@/lib/analytics";
 import QtyStepper from "@/components/Atelier/QtyStepper";
 import { GarmentMockup2D } from "@/components/Atelier/GarmentMockup2D";
 import { readQuoteDesigns, clearQuoteDesigns, describeQuoteDesigns } from "@/lib/quote-handoff";
@@ -314,6 +315,7 @@ export function QuotePageForm({
     setSubmitting(false);
     setFirstName(form.name.trim().split(" ")[0] ?? "");
     if (isHandoff) clearQuoteDesigns();
+    trackQuoteSent(isHandoff ? "atelier" : "quote");
     setSubmitted(true);
   }
 

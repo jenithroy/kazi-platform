@@ -27,7 +27,7 @@ const SECTIONS = [
   {
     heading: "Analytics cookies (only if you accept)",
     body: [
-      "If you choose \"Accept All\", we load Google Analytics to understand how the site is used, such as which pages are visited, roughly where visitors are, what device they use and how they found us. It doesn't load at all unless you accept. We don't use it for advertising, and it doesn't run on account pages.",
+      "If you choose \"Accept All\", we load Google Analytics to understand how the site is used, such as which pages are visited, roughly where visitors are, what device they use, how they found us and whether a quote request was sent (never what you wrote in it). It doesn't load at all unless you accept. We don't use it for advertising, and it doesn't run on account pages.",
       {
         type: "list",
         items: [

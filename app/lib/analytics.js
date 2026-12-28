@@ -27,3 +27,16 @@ export function clearAnalyticsCookies() {
     document.cookie = `${name}=; Max-Age=0; path=/; domain=.${host}`;
   }
 }
+
+/**
+ * Counts a quote request as GA4's recommended "generate_lead" event. Call it only once the request is
+ * stored. `form` says which form it came from; never pass anything the visitor typed. Does nothing
+ * unless the visitor accepted analytics (that's when the tag, and so `gtag`, is on the page).
+ */
+export function trackQuoteSent(form) {
+  try {
+    window.gtag?.("event", "generate_lead", { quote_form: form });
+  } catch {
+    // analytics must never turn a sent request into an error
+  }
+}

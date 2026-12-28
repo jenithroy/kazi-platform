@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Upload, X } from "lucide-react";
+import { trackQuoteSent } from "@/lib/analytics";
 import QtyStepper from "@/components/Atelier/QtyStepper";
 import { COLOURS, DEFAULT_COLOUR } from "@/lib/garments";
 import { SITE_EMAIL, SITE_PHONE, SITE_PHONE_DIGITS } from "@/lib/site";
@@ -346,6 +347,7 @@ export default function CreateFlow() {
         onProgress: (p) => setSendNote(p.state === "waiting" ? `Trying again (${p.attempt + 1} of ${p.of})…` : p.attempt > 1 ? `Trying again (${p.attempt} of ${p.of})…` : ""),
       });
       if (r.ok) {
+        trackQuoteSent("create");
         setDone({ ref: r.ref });
         setPhase("done");
         keyRef.current = null;

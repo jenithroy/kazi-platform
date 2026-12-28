@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { trackQuoteSent } from "@/lib/analytics";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { SITE_EMAIL } from "@/lib/site";
 import { FOLLOWER_RANGES, PLATFORMS, PRODUCT_INTERESTS } from "./content";
@@ -139,6 +140,7 @@ export function DropForm() {
         details,
       });
       if (error) throw error;
+      trackQuoteSent("merch");
       setSubmitted(true);
     } catch (err) {
       // Raw Supabase/network messages aren't meant for visitors — keep them in the console.
