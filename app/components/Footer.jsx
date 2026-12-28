@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CaretUp, FacebookLogo, InstagramLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
+import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import {
   SITE_FACEBOOK_URL,
   SITE_INSTAGRAM_URL,
@@ -124,6 +125,7 @@ export function Footer() {
                   {link.label}
                 </Link>
               ))}
+              <CookieSettingsButton className="cursor-pointer font-body text-[0.82rem] text-bone/60 underline-offset-2 transition-colors hover:text-bone hover:underline" />
             </nav>
           </div>
 
