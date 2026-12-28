@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { trackQuoteSent } from "@/lib/analytics";
 import { readQuoteDesigns, clearQuoteDesigns, describeQuoteDesigns } from "@/lib/quote-handoff";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { LIMITS, clampQty, clip, mailtoUrl, newOrderKey, retryOutbox, submitWithMirror, whatsappUrl } from "@/lib/dashboard-orders";
@@ -189,6 +190,7 @@ export function QuoteRequestSection() {
     if (stored) {
       orderKey.current = null;
       clearQuoteDesigns();
+      trackQuoteSent("home");
       setSubmitted(true);
     } else {
       setFailedOrder(order);
