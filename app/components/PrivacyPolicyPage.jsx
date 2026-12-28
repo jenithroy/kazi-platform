@@ -14,7 +14,7 @@ import { LegalPageLayout } from "@/components/LegalPageLayout";
 //   - The retention periods below (12/24/36 months) are reasonable defaults, not confirmed
 //     business practice — check against actual data lifecycle before shipping.
 //   - Whether Kazi needs to register with the ICO (likely yes, once UK representative is set).
-const LAST_UPDATED = "22 August 2026";
+const LAST_UPDATED = "28 December 2026";
 
 const INTRO =
   "This policy explains what personal data Kazi Manufacturing collects through kazimanufacturing.com, why we collect it, and the rights you have over it. It applies to enquiries, accounts, and orders placed through this site.";
@@ -39,6 +39,7 @@ const SECTIONS = [
           "Order and production data — order status, production notes and messages exchanged with our team once a quote becomes an order.",
           "Marketing preferences — your email address if you opt in to the newsletter, and whether you've opted in or out.",
           "Technical and security data — IP address and browser/device information, logged automatically against certain account actions for fraud prevention and security auditing.",
+          "Website usage data — only if you accept analytics cookies: pages visited, approximate location, device and browser type, and how you reached the site, collected through Google Analytics.",
           "Shopping bag contents — stored only in your browser (not on our servers) so your bag persists between visits.",
         ],
       },
@@ -54,6 +55,7 @@ const SECTIONS = [
           "To manage an order once you've accepted a quote, including production updates and messages — necessary to perform that contract.",
           "To create and manage your account — necessary to perform our contract with you.",
           "To send you marketing updates by email — only with your consent, given by ticking the newsletter checkbox. You can withdraw this at any time.",
+          "To understand how the site is used and improve it, through Google Analytics — only with your consent, given on the cookie banner. You can withdraw this at any time using \"Cookie settings\" at the bottom of the page.",
           "To detect and prevent fraud, and to keep an audit trail of account activity — our legitimate interest in keeping the platform secure, balanced against your rights.",
           "To comply with legal obligations, such as responding to a lawful request from a regulator.",
         ],
@@ -63,7 +65,7 @@ const SECTIONS = [
   {
     heading: "Who we share it with",
     body: [
-      "We use Supabase as our database, authentication and file storage provider, which processes personal data on our behalf under a data processing agreement. We do not sell your data, and we don't share it with advertisers or analytics companies — the site currently runs no analytics or advertising trackers of any kind.",
+      "We use Supabase as our database, authentication and file storage provider, which processes personal data on our behalf under a data processing agreement. If you accept analytics cookies, Google processes website usage data for us through Google Analytics. We do not sell your data, and we don't share it with advertisers.",
       "If you contact us via the WhatsApp button on the site, that conversation is handled through WhatsApp/Meta's own platform, under their privacy policy rather than ours.",
       "We may disclose data where required by law, or to protect our rights, safety or property, or that of our customers.",
     ],
@@ -71,7 +73,7 @@ const SECTIONS = [
   {
     heading: "International transfers",
     body: [
-      "Kazi operates from Nepal, and our infrastructure provider (Supabase) may process and store data outside the UK. Where personal data is transferred internationally, we rely on appropriate safeguards recognised under UK data protection law, such as the UK's International Data Transfer Agreement or an adequacy decision, as applicable to the specific transfer.",
+      "Kazi operates from Nepal, and our service providers (Supabase and, if you accept analytics cookies, Google) may process and store data outside the UK. Where personal data is transferred internationally, we rely on appropriate safeguards recognised under UK data protection law, such as the UK's International Data Transfer Agreement or an adequacy decision, as applicable to the specific transfer.",
     ],
   },
   {
@@ -98,7 +100,7 @@ const SECTIONS = [
   {
     heading: "Cookies and local storage",
     body: [
-      "This site doesn't use tracking or advertising cookies. It uses your browser's local storage to keep your shopping bag between visits and to keep you signed in, which is necessary for the site to function. See our Cookie Policy for the full detail.",
+      "This site doesn't use advertising cookies, and only uses Google Analytics cookies if you accept them. It also uses your browser's local storage to keep your shopping bag between visits and to keep you signed in, which is necessary for the site to function. See our Cookie Policy for the full detail.",
     ],
   },
   {

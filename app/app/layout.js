@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { CookieConsentProvider } from "@/lib/cookie-consent";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { JsonLd } from "@/components/JsonLd";
 import { getSeoSettings } from "@/lib/cms";
 import { siteMetadata } from "@/lib/seo";
@@ -70,6 +71,7 @@ export default async function RootLayout({ children }) {
               {children}
             </SiteChrome>
           </CartProvider>
+          <GoogleAnalytics />
         </CookieConsentProvider>
       </body>
     </html>

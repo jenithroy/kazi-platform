@@ -4,7 +4,11 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const CookieConsentContext = createContext(null);
 
-const STORAGE_KEY = "kazi-cookie-consent";
+// v2: the banner now names Google Analytics. An "accepted" from the old banner, which said there was
+// no analytics yet, isn't informed consent to it, so those visitors are asked once more. An old
+// "rejected" still stands.
+const STORAGE_KEY = "kazi-cookie-consent-v2";
+const LEGACY_KEY = "kazi-cookie-consent";
 
 export function CookieConsentProvider({ children }) {
   // null = no choice recorded yet (banner shows once hydrated); "accepted" | "rejected"
@@ -13,10 +17,12 @@ export function CookieConsentProvider({ children }) {
   // mounted — same pattern as cart-context's hydration flag.
   const [consent, setConsent] = useState(null);
   const [hydrated, setHydrated] = useState(false);
+  const [reopened, setReopened] = useState(false);
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const legacy = localStorage.getItem(LEGACY_KEY) === "rejected" ? "rejected" : null;
+      const stored = localStorage.getItem(STORAGE_KEY) ?? legacy;
       // Post-mount read for the same reason as cart-context: no localStorage at prerender time.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (stored === "accepted" || stored === "rejected") setConsent(stored);
@@ -28,6 +34,7 @@ export function CookieConsentProvider({ children }) {
 
   function record(choice) {
     setConsent(choice);
+    setReopened(false);
     try {
       localStorage.setItem(STORAGE_KEY, choice);
     } catch {
@@ -38,11 +45,12 @@ export function CookieConsentProvider({ children }) {
   const value = useMemo(
     () => ({
       consent,
-      bannerVisible: hydrated && consent === null,
+      bannerVisible: hydrated && (consent === null || reopened),
       accept: () => record("accepted"),
       reject: () => record("rejected"),
+      reopen: () => setReopened(true),
     }),
-    [consent, hydrated],
+    [consent, hydrated, reopened],
   );
 
   return <CookieConsentContext.Provider value={value}>{children}</CookieConsentContext.Provider>;
