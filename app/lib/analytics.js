@@ -1,0 +1,29 @@
+// The Google tag the site loads. Both IDs are public (visible in the page source of any site using
+// them), so they live here rather than in env vars.
+export const GOOGLE_TAG_ID = "GTM-TXCDPHSP";
+// The Google Analytics 4 property that tag reports to. The tag already carries it, so it must not be
+// configured again on the page (visits would count twice); it's here for the off switch below.
+const GA_MEASUREMENT_ID = "G-MF66NY96HR";
+
+// Signed-in, staff and one-off-link pages: never measured, so their URLs don't reach Google.
+const UNTRACKED = ["/admin", "/account", "/unsubscribe"];
+
+export function isTrackedPath(pathname) {
+  return !UNTRACKED.some((prefix) => pathname === prefix || pathname?.startsWith(`${prefix}/`));
+}
+
+/** Google's documented off switch: while true, a loaded Google tag sends nothing and sets no cookies. */
+export function setAnalyticsDisabled(disabled) {
+  window[`ga-disable-${GA_MEASUREMENT_ID}`] = disabled;
+}
+
+/** Removes the _ga cookies when a visitor withdraws consent. */
+export function clearAnalyticsCookies() {
+  const host = window.location.hostname.replace(/^www\./, "");
+  for (const cookie of document.cookie.split(";")) {
+    const name = cookie.split("=")[0].trim();
+    if (name !== "_ga" && !name.startsWith("_ga_")) continue;
+    document.cookie = `${name}=; Max-Age=0; path=/`;
+    document.cookie = `${name}=; Max-Age=0; path=/; domain=.${host}`;
+  }
+}

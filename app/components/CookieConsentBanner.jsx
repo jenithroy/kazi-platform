@@ -16,9 +16,9 @@ export function CookieConsentBanner() {
     >
       <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <p className="m-0 max-w-2xl font-body text-sm leading-relaxed text-pine-soft">
-          This site currently only sets strictly necessary cookies (sign-in, shopping bag, Atelier
-          handoff). If we add analytics or marketing cookies in future, your choice here decides
-          whether those run.{" "}
+          We use necessary storage to run this site (sign-in, shopping bag, Atelier handoff). With
+          your permission, we also use Google Analytics cookies to see how the site is used. You can
+          change your choice any time from “Cookie settings” in the footer.{" "}
           <Link href="/cookies" className="text-pine underline underline-offset-2 hover:text-moss-deep">
             Cookie Policy
           </Link>
