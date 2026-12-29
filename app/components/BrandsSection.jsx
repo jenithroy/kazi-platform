@@ -17,14 +17,12 @@ const BRANDS = [
   { name: "Samsung", file: "samsung.svg", scale: 0.85 },
 ];
 
-function BrandLogo({ name, file, scale, light }) {
+function BrandLogo({ name, file, scale }) {
   return (
     <div
       role="img"
       aria-label={name}
-      className={`h-9 w-28 shrink-0 transition-opacity duration-200 hover:opacity-100 md:h-11 md:w-36 ${
-        light ? "bg-pine opacity-55" : "bg-bone opacity-70"
-      }`}
+      className="h-7 w-24 shrink-0 bg-pine opacity-55 transition-opacity duration-200 hover:opacity-100 md:h-9 md:w-28"
       style={{
         maskImage: `url(/logos/${file})`,
         WebkitMaskImage: `url(/logos/${file})`,
@@ -40,34 +38,33 @@ function BrandLogo({ name, file, scale, light }) {
   );
 }
 
-// `tone="light"` is the same strip on a white page (dark logos); the default is the original
-// pine band with light logos, which also tells the nav to switch to its dark look beneath it.
-export function BrandsSection({ tone = "dark" }) {
-  const light = tone === "light";
-
+// A drifting strip of the logos, on the same paper as the video panel below it. The track holds the list four times
+// and slides by half its width, so the loop restarts invisibly; it stops under the pointer. With reduced motion it is
+// a still, wrapped set of the logos instead.
+export function BrandsSection() {
   return (
-    <section
-      id="brands"
-      data-nav-theme={light ? undefined : "dark"}
-      className={light ? "bg-white px-6 pb-20 pt-16 md:px-8 md:pb-28 md:pt-24" : "bg-pine px-6 py-20 md:px-8 md:py-24"}
-    >
-      <div className="mx-auto w-full max-w-[1100px]">
-        <Reveal
-          as="h2"
-          className={`m-0 text-balance text-center font-body text-lg font-semibold uppercase tracking-[0.14em] md:text-2xl ${
-            light ? "text-pine" : "text-bone"
-          }`}
-        >
-          Brands We Have Worked With
-        </Reveal>
-        <Reveal
-          delay={100}
-          className="mt-12 grid grid-cols-2 items-center justify-items-center gap-x-10 gap-y-10 sm:grid-cols-3 md:mt-14 md:grid-cols-5 md:gap-x-12 md:gap-y-12"
-        >
-          {BRANDS.map((brand) => (
-            <BrandLogo key={brand.file} {...brand} light={light} />
-          ))}
-        </Reveal>
+    <section id="brands" className="bg-paper pt-10 md:pt-12">
+      <Reveal
+        as="h2"
+        className="m-0 text-balance px-6 text-center font-body text-sm font-semibold uppercase tracking-[0.14em] text-pine md:text-base"
+      >
+        Brands We Have Worked With
+      </Reveal>
+
+      <div className="mt-5 overflow-hidden motion-safe:[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)] md:mt-6">
+        <ul className="m-0 flex w-max list-none items-center p-0 py-2 motion-safe:animate-marquee motion-safe:hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-6">
+          {[0, 1, 2, 3].map((copy) =>
+            BRANDS.map((brand) => (
+              <li
+                key={`${copy}-${brand.file}`}
+                aria-hidden={copy > 0 || undefined}
+                className={`shrink-0 px-5 md:px-8 ${copy > 0 ? "motion-reduce:hidden" : ""}`}
+              >
+                <BrandLogo {...brand} />
+              </li>
+            )),
+          )}
+        </ul>
       </div>
     </section>
   );

@@ -7,8 +7,7 @@ import { BODY, BUTTON_SECONDARY, CONTAINER, H2, TILE } from "./styles";
 
 const WHATSAPP_URL = `https://wa.me/${SITE_PHONE_DIGITS}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
-// The closing call to action, laid out like the home page's quote section
-// (components/QuoteRequestSection.jsx): the heading on the left, the form in a card on the right.
+// The closing call to action: the heading on the left, the form in a card on the right.
 export function FinalCta() {
   return (
     <section id={FORM_ID} aria-labelledby="drop-form-title" className="bg-paper py-20 lg:py-28">

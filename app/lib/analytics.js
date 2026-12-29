@@ -28,6 +28,15 @@ export function clearAnalyticsCookies() {
   }
 }
 
+/** A step of the welcome popup (components/QuizPopup.jsx). Never pass the answer or the address. */
+export function trackPopup(event) {
+  try {
+    window.gtag?.("event", event);
+  } catch {
+    // analytics must never break the popup
+  }
+}
+
 /**
  * Counts a quote request as GA4's recommended "generate_lead" event. Call it only once the request is
  * stored. `form` says which form it came from; never pass anything the visitor typed. Does nothing

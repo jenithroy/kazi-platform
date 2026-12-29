@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { CartProvider } from "@/lib/cart-context";
 import { SiteChrome } from "@/components/SiteChrome";
 import { CartDrawer } from "@/components/CartDrawer";
+import { QuizPopup } from "@/components/QuizPopup";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { CookieConsentProvider } from "@/lib/cookie-consent";
@@ -13,6 +14,10 @@ import { getSeoSettings } from "@/lib/cms";
 import { siteMetadata } from "@/lib/seo";
 import { resolveSiteSettings } from "@/lib/seo-core";
 import { siteJsonLd } from "@/lib/structured-data";
+
+const PRE_PAINT = `document.documentElement.classList.add('js');
+try{var c=localStorage.getItem('kazi-cookie-consent-v2')||(localStorage.getItem('kazi-cookie-consent')==='rejected'&&'rejected');
+if(c!=='accepted'&&c!=='rejected')document.documentElement.classList.add('needs-consent')}catch(e){document.documentElement.classList.add('needs-consent')}`;
 
 // Site-wide defaults and verification tags — editable in /admin → Settings.
 export function generateMetadata() {
@@ -45,8 +50,10 @@ export default async function RootLayout({ children }) {
           crossOrigin="anonymous"
         />
         {/* Flags that JS is running before first paint, so Reveal's hidden-until-scrolled
-            state only applies when something will actually reveal it again (see globals.css). */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+            state only applies when something will actually reveal it again (see globals.css). Also flags a
+            visitor who has not answered the cookie bar yet (same keys as lib/cookie-consent.js), so the home
+            hero can leave room for the bar without jumping. */}
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
         <JsonLd data={siteJsonLd(site)} />
         {/* Design Yours (Sandbox store) install code: the button on product pages. Keep it last in <head>. */}
         <script src="https://my.artsn.app/custom/loader.js?shop=cs-c676419e767e605f" defer></script>
@@ -66,7 +73,12 @@ export default async function RootLayout({ children }) {
                   <CartDrawer />
                 </>
               }
-              overlays={<CookieConsentBanner />}
+              overlays={
+                <>
+                  <CookieConsentBanner />
+                  <QuizPopup />
+                </>
+              }
             >
               {children}
             </SiteChrome>

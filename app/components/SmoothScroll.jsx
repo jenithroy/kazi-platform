@@ -8,9 +8,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// `lerp` is how fast the page catches up with the wheel: higher is lighter, 1 is no smoothing. Do not add `duration`
+// here: in this Lenis version it overrides `lerp` with a long glide, whatever its README says.
 const LENIS_OPTIONS = {
-  lerp: 0.1,
-  duration: 1.2,
+  lerp: 0.2,
   smoothWheel: true,
 };
 
@@ -110,7 +111,8 @@ export function SmoothScroll({ children }) {
       if (!target) return;
 
       event.preventDefault();
-      lenisRef.current?.lenis?.scrollTo(target);
+      // A jump link travels further than a wheel notch, so it keeps a slower glide of its own.
+      lenisRef.current?.lenis?.scrollTo(target, { duration: 1.2 });
     }
 
     document.addEventListener("click", handleClick);

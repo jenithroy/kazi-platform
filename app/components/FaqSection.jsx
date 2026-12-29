@@ -8,10 +8,10 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="bg-white px-6 py-24 md:px-8 md:py-32">
+    <section className="bg-white px-6 py-14 md:px-8 md:py-20">
       <div className="mx-auto max-w-[760px]">
-        <Reveal className="mb-14 text-center md:mb-20">
-          <h2 className="m-0 font-display text-3xl leading-[1.2] text-pine md:text-4xl lg:text-[2.75rem]">
+        <Reveal className="mb-8 text-center md:mb-10">
+          <h2 className="m-0 font-display text-3xl leading-[1.2] text-pine md:text-4xl">
             Common questions, answered.
           </h2>
         </Reveal>
@@ -25,7 +25,7 @@ export function FaqSection() {
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? -1 : index)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-6 py-6 text-left"
+                  className="flex w-full items-center justify-between gap-6 py-4 text-left"
                 >
                   <span className="font-display text-lg leading-snug text-pine md:text-xl">{item.q}</span>
                   {/* A plus that turns into an ×. It is a stroked vector, not two 1px-thin divs: those
@@ -49,7 +49,7 @@ export function FaqSection() {
                   style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
                 >
                   <div className="overflow-hidden">
-                    <p className="m-0 max-w-[34rem] pb-6 font-body text-sm leading-relaxed text-pine-soft md:text-base">
+                    <p className="m-0 max-w-[34rem] pb-4 font-body text-sm leading-relaxed text-pine-soft md:text-base">
                       {item.a}
                     </p>
                   </div>

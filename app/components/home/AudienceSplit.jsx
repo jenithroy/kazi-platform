@@ -26,12 +26,12 @@ const AUDIENCES = [
 
 export function AudienceSplit() {
   return (
-    <section aria-labelledby="audience-title" className="bg-paper py-24 md:py-36">
-      <div className="mx-auto max-w-[1440px] px-5 md:px-8">
-        <Reveal className="mb-10 md:mb-16">
+    <section aria-labelledby="audience-title" className="bg-paper py-14 md:py-20">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+        <Reveal className="mb-8 md:mb-10">
           <h2
             id="audience-title"
-            className="m-0 text-balance font-display text-[clamp(2.125rem,4vw,3.5rem)] font-normal leading-[1.05] tracking-[-0.02em] text-pine"
+            className="m-0 text-balance font-display text-[clamp(2rem,3vw,2.75rem)] font-normal leading-[1.05] tracking-[-0.02em] text-pine"
           >
             Whatever stage you&rsquo;re at.
           </h2>
@@ -42,9 +42,9 @@ export function AudienceSplit() {
             <Reveal
               key={card.title}
               delay={index * 100}
-              className="flex flex-col overflow-hidden rounded-[1.75rem] bg-white md:rounded-[2rem]"
+              className="flex flex-col overflow-hidden rounded-[1.25rem] bg-white"
             >
-              <div className="relative aspect-[5/4] overflow-hidden">
+              <div className="relative aspect-[16/9] overflow-hidden">
                 <Image
                   src={card.image}
                   alt={card.alt}
@@ -53,23 +53,23 @@ export function AudienceSplit() {
                   className="object-cover"
                 />
               </div>
-              <div className="flex flex-1 flex-col items-start p-6 md:p-10">
-                <h3 className="m-0 text-balance font-display text-[clamp(2rem,3vw,2.75rem)] font-normal leading-[1.05] tracking-[-0.02em] text-pine">
+              <div className="flex flex-1 flex-col items-start p-6 md:p-7">
+                <h3 className="m-0 text-balance font-display text-[clamp(1.5rem,2.2vw,2rem)] font-normal leading-[1.05] tracking-[-0.02em] text-pine">
                   {card.title}
                 </h3>
-                <p className="m-0 mt-4 max-w-[30rem] font-body text-[1.1875rem] leading-snug text-pine-soft md:text-[1.3125rem]">
+                <p className="m-0 mt-3 max-w-[30rem] font-body text-[1.0625rem] leading-snug text-pine-soft md:text-lg">
                   {card.body}
                 </p>
                 <Link
                   href={card.cta.href}
-                  className={`mt-8 inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-6 font-body text-base font-semibold transition-colors duration-200 ${
+                  className={`mt-5 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-5 font-body text-[0.9375rem] md:h-10 font-semibold transition-colors duration-200 ${
                     card.cta.primary
                       ? "btn-gradient text-bone hover:-translate-y-0.5 active:translate-y-0"
                       : "bg-pine/[0.06] text-pine hover:bg-pine/10"
                   }`}
                 >
                   {card.cta.label}
-                  <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                  <ArrowRight size={16} weight="bold" aria-hidden="true" />
                 </Link>
               </div>
             </Reveal>
