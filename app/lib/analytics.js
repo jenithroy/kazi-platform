@@ -17,6 +17,18 @@ export function setAnalyticsDisabled(disabled) {
   window[`ga-disable-${GA_MEASUREMENT_ID}`] = disabled;
 }
 
+/**
+ * Counts a finished merch quiz. `result` is the outcome quiz_finish returned, never anything the
+ * visitor typed. Does nothing unless the visitor accepted analytics (only then is `gtag` on the page).
+ */
+export function trackQuizComplete(result) {
+  try {
+    window.gtag?.("event", "quiz_complete", { quiz_result: result });
+  } catch {
+    // analytics must never stop a visitor seeing their result
+  }
+}
+
 /** Removes the _ga cookies when a visitor withdraws consent. */
 export function clearAnalyticsCookies() {
   const host = window.location.hostname.replace(/^www\./, "");

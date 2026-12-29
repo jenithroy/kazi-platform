@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, WhatsappLogo } from "@phosphor-icons/react";
+import { trackQuizComplete } from "@/lib/analytics";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { submitLead } from "@/lib/dashboard-orders";
 import { SITE_EMAIL, SITE_PHONE_DIGITS } from "@/lib/site";
@@ -107,6 +108,7 @@ export function QuizFunnel() {
       setPhase("unavailable");
       return;
     }
+    trackQuizComplete(data.result);
     // also to the dashboard's Leads page, with the answers in words; the visitor's result does not wait for it
     const picked = steps
       .filter((s) => answers[s.step])

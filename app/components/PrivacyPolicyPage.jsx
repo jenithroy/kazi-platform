@@ -39,7 +39,7 @@ const SECTIONS = [
           "Order and production data — order status, production notes and messages exchanged with our team once a quote becomes an order.",
           "Marketing preferences — your email address if you opt in to the newsletter, and whether you've opted in or out.",
           "Technical and security data — IP address and browser/device information, logged automatically against certain account actions for fraud prevention and security auditing.",
-          "Website usage data — only if you accept analytics cookies: pages visited, approximate location, device and browser type, and how you reached the site, collected through Google Analytics.",
+          "Website usage data — only if you accept analytics cookies: pages visited, approximate location, device and browser type, how you reached the site, and whether you sent a quote request or finished our quiz (never what you wrote), collected through Google Analytics.",
           "Shopping bag contents — stored only in your browser (not on our servers) so your bag persists between visits.",
         ],
       },
