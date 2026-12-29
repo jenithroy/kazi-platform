@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { trackPopup, trackQuoteSent } from "@/lib/analytics";
-import { newOrderKey, submitWithMirror } from "@/lib/dashboard-orders";
+import { asLead, newOrderKey, submitWithMirror } from "@/lib/dashboard-orders";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { SITE_EMAIL } from "@/lib/site";
 
@@ -119,21 +119,12 @@ function Popup() {
     if (open) dialog.current?.focus();
   }, [open]);
 
-  // The same two places the quote forms write to: the dashboard and the site's own `quotes` table.
+  // The same two places the quote forms write to: the dashboard (as a lead) and the site's own `quotes` table.
   async function save() {
     const id = (orderKey.current ||= newOrderKey());
     const page = window.location.pathname;
     const message = `Popup quiz. Visitor picked: "${answer.label}". We told them: "${ASK.offer}" Page: ${page}`;
-    const order = {
-      v: 1,
-      key: id,
-      kind: "quote",
-      contact: { name: "Quiz visitor", email: email.trim() },
-      // The popup asks for no quantity; the dashboard needs a number of at least 1.
-      items: [{ garment: "other", label: "Popup quiz lead (no quantity asked)", qty: 1 }],
-      message,
-      source: { page },
-    };
+    const lead = asLead({ key: id, source: "popup", contact: { email: email.trim() }, message, page });
 
     async function toSiteDatabase() {
       const {
@@ -154,7 +145,7 @@ function Popup() {
     }
 
     try {
-      const sent = await submitWithMirror(order, isSupabaseConfigured ? toSiteDatabase : null);
+      const sent = await submitWithMirror(lead, isSupabaseConfigured ? toSiteDatabase : null);
       if (!sent.stored) console.error("Popup quiz email not stored", sent.mirror?.error || sent.dashboard);
       return sent.stored;
     } catch (error) {

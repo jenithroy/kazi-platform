@@ -209,6 +209,16 @@ function shrunk(payload, level) {
   return { ...payload, files: files.length ? files : undefined, message };
 }
 
+/** The payload of a lead (see `submitLead`): the dashboard's `/lead` endpoint takes it. */
+export const asLead = ({ summary = "", message = "", quantity = null, ...rest }) => ({
+  ...rest,
+  lead: true,
+  summary: clip(summary, 200),
+  message: clip(message, LIMITS.message),
+  quantity,
+  hp: "",
+});
+
 export function createDashboardClient({ base, fetch: fetchImpl, storage, sleep = sleepFor, now = () => Date.now(), uuid = newOrderKey } = {}) {
   const origin = normaliseBase(base);
   const enabled = Boolean(origin);
@@ -303,7 +313,8 @@ export function createDashboardClient({ base, fetch: fetchImpl, storage, sleep =
     const timer = setTimeout(() => ctl.abort(), timeoutMs);
     let res;
     try {
-      res = await doFetch(`${origin}/api/website-orders`, {
+      // an address from the popup, the merch form or the quiz has its own door (`submitLead`), and shares the outbox and the retries
+      res = await doFetch(`${origin}/api/website-orders${payload.lead ? "/lead" : ""}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -404,6 +415,12 @@ export function createDashboardClient({ base, fetch: fetchImpl, storage, sleep =
   }
 
   /**
+   * An e-mail address with a little context (popup, merch form, merch quiz): `{ source, contact, summary, message, page }`. It becomes a
+   * lead in the dashboard, not an order, and is kept and resent like one. `asLead` makes the payload for `submitWithMirror` too.
+   */
+  const submitLead = (lead, options) => submitOrder(asLead(lead), options);
+
+  /**
    * The quote forms: send to the dashboard AND to the site's own database (`mirror`, a function that stores it there and resolves true,
    * or throws / resolves false). The customer is told it was received when EITHER stored it. If the mirror stored it and the dashboard is
    * slow, we wait for the dashboard only `graceMs` (the order stays in the outbox and is resent later); if the mirror failed we wait for
@@ -498,6 +515,7 @@ export function createDashboardClient({ base, fetch: fetchImpl, storage, sleep =
     enabled,
     origin,
     submitOrder,
+    submitLead,
     submitWithMirror,
     retryOutbox,
     fetchLogo,
@@ -511,6 +529,7 @@ const client = createDashboardClient({ base: process.env.NEXT_PUBLIC_DASHBOARD_A
 
 export const dashboardEnabled = client.enabled;
 export const submitOrder = client.submitOrder;
+export const submitLead = client.submitLead;
 export const submitWithMirror = client.submitWithMirror;
 export const retryOutbox = client.retryOutbox;
 export const fetchLogo = client.fetchLogo;

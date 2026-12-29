@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, WhatsappLogo } from "@phosphor-icons/react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { submitLead } from "@/lib/dashboard-orders";
 import { SITE_EMAIL, SITE_PHONE_DIGITS } from "@/lib/site";
 import { QUIZ_ID } from "@/supabase/functions/_shared/quiz/definition";
 import { BODY, BUTTON_PRIMARY, BUTTON_SECONDARY, CONTAINER, H3, SMALL } from "@/components/merch/styles";
@@ -106,6 +107,17 @@ export function QuizFunnel() {
       setPhase("unavailable");
       return;
     }
+    // also to the dashboard's Leads page, with the answers in words; the visitor's result does not wait for it
+    const picked = steps
+      .filter((s) => answers[s.step])
+      .map((s) => `${s.content.question} ${s.content.options.find((o) => o.value === answers[s.step])?.label ?? answers[s.step]}`);
+    submitLead({
+      source: "quiz",
+      contact: { name: contact.name.trim(), email: contact.email.trim(), company: contact.company.trim() },
+      summary: "Merch quiz",
+      message: `Merch quiz.\n${picked.join("\n")}`,
+      page: window.location.pathname,
+    });
     setResult(data.result);
     setPhase("result");
   }

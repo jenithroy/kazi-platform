@@ -14,12 +14,13 @@ customer's browser (kazimanufacturing.com)
    v
 dashboard Worker (kazimfg.com.np)  worker/lib/websiteOrders.js
    |  2. checks the shape and the size, stores the files in the private bucket `website-orders`
-   |  3. calls the database function ingest_website_order(...)   (service key, never in the browser)
-   v
-dashboard database: one row in `orders` (source = 'website', number WEB-001...), its first history line and note
+   |  3. a quote request: ingest_website_lead(...)    an order paid on a website ("paid": true): ingest_website_order(...)
+   v                                                  (service key, never in the browser)
+dashboard database: a row in `leads`, or in `orders` (source = 'website'), numbered WEB-001...
    |
    v
-Production page: hidden by default, a "Website" button beside Filters says how many are new
+Sales > Leads, for a request. Sales, "New from the website", for a paid order, until somebody sends it to production.
+(Until the dashboard's migration 0094 is applied, requests are stored as orders, as before.)
 ```
 
 * **Nothing is lost.** The browser keeps the order (localStorage outbox) until the Worker says `ok`, and resends it with the same
@@ -94,6 +95,28 @@ is already stored is answered before the limits are looked at.
 CORS: the Worker answers the preflight and sets `Access-Control-Allow-Origin` to the caller's origin when it is on the list. A call with
 no `Origin` header (a script) is allowed; it gets the same checks.
 
+## `POST {DASHBOARD}/api/website-orders/lead`
+
+An e-mail address with a little context: the popup, the merch form, the merch quiz (and the popup on blanksbypinkk.com). Always a lead,
+never an order. Same origins, outbox, retries and answers as above; at most 32 KB.
+
+```jsonc
+{
+  "v": 1,
+  "key": "0b7e3f0e-5c1d-4a52-9e0b-2f4f9a8d6c11",   // uuid v4, as for an order
+  "source": "popup",                                 // "popup" | "merch" | "quiz"
+  "contact": { "email": "ama@acme.com", "name": "", "phone": "", "company": "" },  // only the e-mail is required
+  "summary": "Hoodies, Caps",                        // one line, at most 200 characters; may be ""
+  "quantity": null,
+  "message": "...",                                  // at most 4000 characters
+  "page": "/merch/",
+  "hp": ""                                           // honeypot: anything else in it is refused
+}
+```
+
+`503` means the dashboard cannot store it yet (migration 0094 is not applied): the browser keeps it and tries again. In the website this is
+`submitLead` / `asLead` in `app/lib/dashboard-orders.js`.
+
 ## `GET {DASHBOARD}/api/website-orders/logo?handle=acme` or `?site=acme.com`
 
 Finds a brand's logo for Create by design. The browser calls this because browsers may not read other sites' pages.
@@ -137,10 +160,13 @@ Postgres), build the site with `NEXT_PUBLIC_DASHBOARD_API_URL=http://127.0.0.1:8
 
 ## What the dashboard stores (for reference)
 
+A quote request is a row of `leads` (`ref` = 'WEB-001'..., `site`, `source`, contact, `summary`, `quantity`, `message`, `web_data` = the
+object below). **Create order** there turns it into an order. An order paid on a website is stored as one at once:
+
 `orders.source = 'website'`, `orders.order_no = 'WEB-001'...`, `orders.web_ref = key`, `orders.web_data` = the object below, `orders.web_seen_at`
 (null until someone opens it). Stage "Order Received", status "Active", created by "Website", price 0, no customer link. It is an ordinary order for
-every page of the dashboard (the view `fs_orders` shows it with the rest, with `source`, `webSeenAt`, `webSeenBy` and `web` added); only the
-Production page hides website orders by default, behind its "Where from" filter.
+every page of the dashboard (the view `fs_orders` shows it with the rest, with `source`, `webSeenAt`, `webSeenBy`, `releasedAt` and `web`
+added); only the Production page leaves it out until Sales has sent it on (`releasedAt`).
 
 ```jsonc
 { "v": 1, "kind": "design", "receivedAt": "2026-11-14T10:22:31Z",

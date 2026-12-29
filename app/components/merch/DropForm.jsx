@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { trackQuoteSent } from "@/lib/analytics";
+import { asLead, newOrderKey, submitWithMirror } from "@/lib/dashboard-orders";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { SITE_EMAIL } from "@/lib/site";
 import { FOLLOWER_RANGES, PLATFORMS, PRODUCT_INTERESTS } from "./content";
@@ -106,10 +107,6 @@ export function DropForm() {
     }
 
     setSubmitFailed(false);
-    if (!isSupabaseConfigured) {
-      setSubmitFailed(true);
-      return;
-    }
     setSubmitting(true);
 
     const who = `${form.handle.trim()} (${form.platform})`;
@@ -124,12 +121,20 @@ export function DropForm() {
       .filter((line) => line !== null)
       .join("\n");
 
-    try {
+    // one id for both places, so the same enquiry is never stored twice
+    const key = newOrderKey();
+    const lead = asLead({
+      key, source: "merch", contact: { name: form.name.trim(), email: form.email.trim(), company: who },
+      summary: form.products.join(", "), message: details, page: window.location.pathname,
+    });
+
+    async function toSiteDatabase() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
 
       const { error } = await supabase.from("quotes").insert({
+        id: key,
         customer_id: user?.id ?? null,
         contact_name: form.name.trim(),
         contact_email: form.email.trim(),
@@ -140,6 +145,13 @@ export function DropForm() {
         details,
       });
       if (error) throw error;
+      return true;
+    }
+
+    try {
+      // the dashboard (as a lead) and the site's own database: received when either stored it
+      const sent = await submitWithMirror(lead, isSupabaseConfigured ? toSiteDatabase : null);
+      if (!sent.stored) throw sent.mirror?.error || new Error("The enquiry was not stored.");
       trackQuoteSent("merch");
       setSubmitted(true);
     } catch (err) {
