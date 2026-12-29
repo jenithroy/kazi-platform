@@ -252,6 +252,7 @@ export function Nav() {
             type="button"
             aria-label={`Bag${totalItems > 0 ? ` (${totalItems} items)` : ""}`}
             onClick={openCart}
+            data-shopping
             className={`relative hidden h-9 w-9 items-center justify-center transition-colors duration-300 hover:opacity-75 md:inline-flex ${iconColor}`}
           >
             <BagIcon size={20} />

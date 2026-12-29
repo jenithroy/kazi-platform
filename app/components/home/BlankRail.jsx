@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
@@ -16,7 +17,7 @@ const hoodie = getProductBySlug("unisex-regular-fit-hoodie");
 // Each shows its product's lookbook photo from /collections, cropped like the picture cards below.
 //
 // Every photo is a 3:4 portrait with the garment centred and a 12% margin (lib/products.js), shown
-// here as a 5:4 crop, so the middle ~60% of its height is visible: the chest of a top, the hips and
+// here as a 4:3 crop, so the middle ~56% of its height is visible: the chest of a top, the hips and
 // thighs of a pair of trousers. `position` picks that band; `zoom` and `origin` are there for a
 // photo that needs sliding. Re-measure these if a photo is replaced.
 const GARMENT_CARDS = [
@@ -41,7 +42,12 @@ const cardShell = `group relative flex flex-col overflow-hidden rounded-[1.25rem
 
 // Below xl the cards are a swipeable rail at a fixed width (five across would be ~130px each
 // on a tablet and the titles collide with the arrows); from xl they share the row as a grid.
-const mobileSlot = "w-[64vw] max-w-[15.5rem] shrink-0 snap-start xl:w-auto xl:max-w-none";
+const mobileSlot = "w-[64vw] max-w-[15.5rem] shrink-0 snap-start xl:w-auto xl:max-w-none max-md:motion-safe:mr-3";
+
+// On phones the rail drifts by itself, so it holds the cards twice and slides by half its width (the spacing is each
+// card's own margin there, so both halves are the same length). The second set is a copy: hidden from screen readers and
+// the keyboard, and not shown at all from md up or with reduced motion, where the rail is swiped as before.
+const cloneClass = "md:hidden motion-reduce:hidden";
 
 function ArrowChip() {
   return (
@@ -54,12 +60,12 @@ function ArrowChip() {
   );
 }
 
-function CardText({ title, href, meta, srSuffix }) {
+function CardText({ title, href, meta, srSuffix, clone }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h3 className="m-0 font-display text-[1.375rem] leading-none text-pine">
-          <Link href={href} className="after:absolute after:inset-0 after:content-['']">
+        <h3 className="m-0 font-display text-xl leading-none text-pine">
+          <Link href={href} tabIndex={clone ? -1 : undefined} className="after:absolute after:inset-0 after:content-['']">
             {title}
             <span className="sr-only"> — {srSuffix}</span>
           </Link>
@@ -76,7 +82,7 @@ function CardText({ title, href, meta, srSuffix }) {
 function CardPhoto({ card }) {
   const { zoom = 1, origin = "50% 50%" } = card;
   return (
-    <div className="relative aspect-[5/4] overflow-hidden">
+    <div className="relative aspect-[4/3] overflow-hidden">
       <div className="absolute inset-0" style={{ transform: `scale(${zoom})`, transformOrigin: origin }}>
         <Image
           src={card.product.image}
@@ -91,11 +97,15 @@ function CardPhoto({ card }) {
   );
 }
 
-function GarmentCard({ card, index }) {
+function GarmentCard({ card, index, clone }) {
   const href = `/atelier?garment=${card.garment}&colour=${encodeURIComponent(ATELIER_COLOUR)}`;
 
   return (
-    <li className={`${cardShell} ${mobileSlot}`} style={{ animationDelay: `${index * 90 + 150}ms` }}>
+    <li
+      aria-hidden={clone || undefined}
+      className={`${cardShell} ${mobileSlot} ${clone ? cloneClass : ""}`}
+      style={{ animationDelay: `${index * 90 + 150}ms` }}
+    >
       <CardPhoto card={card} />
       <div className="flex flex-1 flex-col px-4 pb-3.5 pt-3.5">
         <CardText
@@ -103,15 +113,20 @@ function GarmentCard({ card, index }) {
           href={href}
           meta={moqLine(card.product)}
           srSuffix="customise in the Atelier"
+          clone={clone}
         />
       </div>
     </li>
   );
 }
 
-function PhotoCard({ card, index }) {
+function PhotoCard({ card, index, clone }) {
   return (
-    <li className={`${cardShell} ${mobileSlot}`} style={{ animationDelay: `${index * 90 + 150}ms` }}>
+    <li
+      aria-hidden={clone || undefined}
+      className={`${cardShell} ${mobileSlot} ${clone ? cloneClass : ""}`}
+      style={{ animationDelay: `${index * 90 + 150}ms` }}
+    >
       <CardPhoto card={card} />
       <div className="flex flex-1 flex-col px-4 pb-3.5 pt-3.5">
         <CardText
@@ -119,16 +134,18 @@ function PhotoCard({ card, index }) {
           href={`/products/${card.product.slug}`}
           meta={moqLine(card.product)}
           srSuffix="view the product"
+          clone={clone}
         />
       </div>
     </li>
   );
 }
 
-function AllBlanksCard({ index }) {
+function AllBlanksCard({ index, clone }) {
   return (
     <li
-      className={`${mobileSlot} btn-gradient group relative flex min-h-[14rem] flex-col justify-between overflow-hidden rounded-[1.25rem] p-5 text-bone shadow-[0_22px_44px_-16px_rgba(2,24,90,0.6)] hover:-translate-y-1 motion-safe:animate-rise ${focusRing}`}
+      aria-hidden={clone || undefined}
+      className={`${mobileSlot} ${clone ? cloneClass : ""} btn-gradient group relative flex min-h-[12rem] flex-col justify-between overflow-hidden rounded-[1.25rem] p-5 text-bone shadow-[0_22px_44px_-16px_rgba(2,24,90,0.6)] hover:-translate-y-1 motion-safe:animate-rise ${focusRing}`}
       style={{ animationDelay: `${index * 90 + 150}ms` }}
     >
       <div className="flex items-start justify-between gap-3">
@@ -144,8 +161,8 @@ function AllBlanksCard({ index }) {
         </span>
       </div>
       <div>
-        <h3 className="m-0 font-display text-[2rem] leading-[1.02]">
-          <Link href="/collections" className="after:absolute after:inset-0 after:content-['']">
+        <h3 className="m-0 font-display text-[1.625rem] leading-[1.02]">
+          <Link href="/collections" tabIndex={clone ? -1 : undefined} className="after:absolute after:inset-0 after:content-['']">
             See every blank
           </Link>
         </h3>
@@ -159,7 +176,7 @@ function AllBlanksCard({ index }) {
 
 export function BlankRail() {
   return (
-    <div className="mx-auto w-full max-w-[1120px]">
+    <div className="mx-auto w-full max-w-[1280px]">
       {/* Dark pills rather than bare text: behind this row the photo can be bright snow. */}
       <div className="mb-3 flex items-center justify-between gap-4">
         <h2 className="m-0 rounded-full bg-[#04102a]/60 px-3.5 py-1.5 font-body text-xs font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-sm">
@@ -171,15 +188,21 @@ export function BlankRail() {
       </div>
 
       {/* scroll-px keeps the snapped first card inset by the same padding the rail bleeds out of. */}
-      <ul className="-mx-5 m-0 flex snap-x snap-mandatory scroll-px-5 list-none gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 xl:mx-0 xl:grid xl:scroll-px-0 xl:grid-cols-5 xl:overflow-visible xl:px-0 xl:pb-0 [&::-webkit-scrollbar]:hidden">
-        {GARMENT_CARDS.map((card, i) => (
-          <GarmentCard key={card.garment} card={card} index={i} />
-        ))}
-        {PHOTO_CARDS.map((card, i) => (
-          <PhotoCard key={card.title} card={card} index={GARMENT_CARDS.length + i} />
-        ))}
-        <AllBlanksCard index={GARMENT_CARDS.length + PHOTO_CARDS.length} />
-      </ul>
+      <div className="max-md:motion-safe:-mx-5 max-md:motion-safe:overflow-x-clip">
+        <ul className="-mx-5 m-0 flex snap-x snap-mandatory scroll-px-5 list-none gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 xl:mx-0 xl:grid xl:scroll-px-0 xl:grid-cols-5 xl:overflow-visible xl:px-0 xl:pb-0 [&::-webkit-scrollbar]:hidden max-md:motion-safe:mx-0 max-md:motion-safe:w-max max-md:motion-safe:animate-[marquee_32s_linear_infinite] max-md:motion-safe:gap-0 max-md:motion-safe:overflow-visible max-md:motion-safe:px-0 max-md:motion-safe:pt-1 max-md:has-[a:focus-visible]:[animation-play-state:paused] max-md:active:[animation-play-state:paused]">
+          {[false, true].map((clone) => (
+            <Fragment key={String(clone)}>
+              {GARMENT_CARDS.map((card, i) => (
+                <GarmentCard key={card.garment} card={card} index={i} clone={clone} />
+              ))}
+              {PHOTO_CARDS.map((card, i) => (
+                <PhotoCard key={card.title} card={card} index={GARMENT_CARDS.length + i} clone={clone} />
+              ))}
+              <AllBlanksCard index={GARMENT_CARDS.length + PHOTO_CARDS.length} clone={clone} />
+            </Fragment>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

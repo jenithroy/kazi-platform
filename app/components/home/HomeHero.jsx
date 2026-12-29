@@ -21,25 +21,25 @@ export function HomeHero() {
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#0c4691]"
     >
       {/* Headline + call to action. */}
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-[calc(var(--nav-height)+clamp(1rem,4.5vh,3.5rem))] md:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 pt-[calc(var(--nav-height)+clamp(1rem,4.5vh,3.5rem))] md:px-8">
         <div className="mx-auto flex max-w-[48rem] flex-col items-center text-center">
           <h1
             id="home-hero-title"
-            className="m-0 text-balance font-display text-[2.375rem] font-normal leading-[1.06] tracking-[-0.015em] text-white [text-shadow:0_2px_30px_rgba(2,18,50,0.4)] md:text-[clamp(2.25rem,3vw+1rem,4rem)]"
+            className="m-0 text-balance font-display text-[2.375rem] font-normal leading-[1.06] tracking-[-0.015em] text-white [text-shadow:0_2px_30px_rgba(2,18,50,0.4)] md:text-[clamp(2.25rem,2vw+1rem,3.25rem)]"
           >
-            {/* On phones the break is forced after the comma (two lines); from md up the browser
-                balances the lines itself. The size is chosen so the second line fits on a 360px phone. */}
+            {/* The break after the comma is forced (two lines) at every width. The phone size is chosen so the
+                second line fits on a 360px phone. */}
             Your clothing label,{" "}
-            <br className="md:hidden" />
+            <br />
             made by hand in <em className="italic">Nepal</em>.
           </h1>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/quote"
-              className="btn-solid inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-md border border-white/25 px-6 font-body text-base font-semibold text-bone shadow-[0_10px_28px_-8px_rgba(2,18,50,0.75)] hover:-translate-y-0.5 active:translate-y-0"
+              className="btn-solid inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md border border-white/25 px-5 font-body text-[0.9375rem] md:h-10 font-semibold text-bone shadow-[0_10px_28px_-8px_rgba(2,18,50,0.75)] hover:-translate-y-0.5 active:translate-y-0"
             >
               Get a quote
-              <ArrowRight size={18} weight="bold" aria-hidden="true" />
+              <ArrowRight size={16} weight="bold" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -74,9 +74,9 @@ export function HomeHero() {
           />
         </div>
 
-        {/* The generous bottom padding on desktop leaves room for the cookie bar a first-time
-            visitor sees, so it doesn't cover the picker. */}
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-6 pt-10 md:px-8 md:pb-24 md:pt-12">
+        {/* The picker sits low. While the cookie bar is showing (a first visit), extra bottom padding on
+            desktop lifts it clear; `needs-consent` is set before first paint (app/layout.js). */}
+        <div className="relative z-10 mx-auto w-full max-w-[1344px] px-5 pb-6 pt-10 md:px-8 md:pt-12 md:[.needs-consent_&]:pb-24">
           <BlankRail />
         </div>
       </div>

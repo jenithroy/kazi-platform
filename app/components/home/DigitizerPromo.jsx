@@ -24,28 +24,28 @@ export function DigitizerPromo() {
   return (
     // data-nav-theme="dark": the fixed nav flips to its dark look while it is over this band (Nav.jsx).
     <section aria-labelledby="digitizer-title" data-nav-theme="dark" className="bg-pine text-bone">
-      <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-24 md:px-8 md:py-32 lg:grid-cols-12 lg:gap-12 lg:py-36">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-12">
         {/* The heading, copy and button are one block, centred beside the window. The heading is the
             same size as the other section headings and stays on one line: from lg up it may run a little past
             the column into the gap (lg:whitespace-nowrap), never as far as the window. */}
         <Reveal className="lg:col-span-5">
           <h2
             id="digitizer-title"
-            className="m-0 font-display text-[clamp(2.125rem,4vw,3.5rem)] font-normal leading-[1.05] tracking-[-0.02em] lg:whitespace-nowrap"
+            className="m-0 font-display text-[clamp(1.875rem,3vw,2.5rem)] font-normal leading-[1.05] tracking-[-0.02em] lg:whitespace-nowrap"
           >
             Turn your image into stitches.
           </h2>
           {/* whitespace-nowrap on "sign-up" keeps it from splitting at its hyphen across two lines. */}
-          <p className="m-0 mt-6 max-w-[28rem] text-pretty font-body text-[1.1875rem] leading-snug text-bone/80 md:text-[1.3125rem]">
+          <p className="m-0 mt-4 max-w-[26rem] text-pretty font-body text-[1.0625rem] leading-snug text-bone/80 md:text-lg">
             Drop in an image, tidy it up, watch it being sewn, and save the file for your embroidery machine. Free,
             with no <span className="whitespace-nowrap">sign-up</span>, and your artwork never leaves your device.
           </p>
           <Link
             href="/digitizer"
-            className="btn-gradient mt-8 inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-6 font-body text-base font-semibold text-bone ring-1 ring-bone/30 hover:-translate-y-0.5 active:translate-y-0"
+            className="btn-gradient mt-6 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-5 font-body text-[0.9375rem] md:h-10 font-semibold text-bone ring-1 ring-bone/30 hover:-translate-y-0.5 active:translate-y-0"
           >
             Try the embroidery digitizer
-            <ArrowRight size={18} weight="bold" aria-hidden="true" />
+            <ArrowRight size={16} weight="bold" aria-hidden="true" />
           </Link>
         </Reveal>
 
@@ -71,7 +71,7 @@ export function DigitizerPromo() {
                 src={POSTER}
                 alt="The embroidery digitizer after converting the Kazi logo: the stitched flower and lettering on cream cloth, and a button to download the DST file."
                 fill
-                sizes="(min-width: 1440px) 783px, (min-width: 1024px) 56vw, 92vw"
+                sizes="(min-width: 1200px) 640px, (min-width: 1024px) 56vw, 92vw"
                 className="object-cover"
               />
               {video && <AutoVideo mp4={video.mp4} webm={video.webm} poster={POSTER} placement="above" />}

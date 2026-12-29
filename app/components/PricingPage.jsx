@@ -1,9 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Upload, X } from "lucide-react";
 import QtyStepper from "@/components/Atelier/QtyStepper";
+import { trackQuoteSent } from "@/lib/analytics";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { LIMITS, clampQty, clip, mailtoUrl, newOrderKey, retryOutbox, submitWithMirror, whatsappUrl } from "@/lib/dashboard-orders";
 
 const PRODUCT_TYPES = [
   { id: "t-shirt", label: "T-Shirts" },
@@ -48,6 +51,34 @@ const GARMENT_COLOURS = [
 
 const FILE_ACCEPT = ".png,.jpg,.jpeg,.pdf,.ai,.psd";
 
+// The storage bucket only takes known types (003_storage_bucket.sql), and browsers often give these two none.
+const TYPE_BY_EXTENSION = { ai: "application/postscript", psd: "image/vnd.adobe.photoshop" };
+
+/** Stores the artwork beside its quote. Resolves to whether the file was kept; never throws, because the request itself is already in. */
+async function uploadQuoteFile(quoteId, file) {
+  try {
+    const type = TYPE_BY_EXTENSION[file.name.split(".").pop().toLowerCase()] ?? file.type;
+    // Storage refuses names with accents, emoji and the like; quote_files keeps the original name.
+    const filePath = `${quoteId}/${file.name.replace(/[^\w.() -]/g, "_")}`;
+    const { error: uploadError } = await supabase.storage
+      .from("design-files")
+      .upload(filePath, new File([file], file.name, { type }));
+    if (uploadError) throw uploadError;
+    const { error } = await supabase.from("quote_files").insert({
+      quote_id: quoteId,
+      file_name: file.name,
+      file_path: filePath,
+      file_size: file.size,
+      file_type: type,
+    });
+    if (error) console.warn("The artwork was stored but not listed in quote_files", error);
+    return true;
+  } catch (err) {
+    console.error("Artwork upload failed", err);
+    return false;
+  }
+}
+
 function tierForQty(qty) {
   return PRICING_TIERS.find((tier) => qty >= tier.min && qty <= tier.max) ?? PRICING_TIERS[0];
 }
@@ -87,6 +118,16 @@ export function PricingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ name: "", company: "", email: "", phone: "", details: "" });
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState(null);
+  const [failedOrder, setFailedOrder] = useState(null); // the request, written for the e-mail / WhatsApp links when nothing could store it
+  const [artworkMissing, setArtworkMissing] = useState(false); // the request was stored but its file was not
+  // One key for this request however many times it is sent: it is the quote's id and the dashboard's `key`, so a retry is never a second request.
+  const orderKey = useRef(null);
+
+  // Requests an earlier visit could not deliver to the dashboard are sent again, once, quietly.
+  useEffect(() => {
+    retryOutbox();
+  }, []);
 
   const tier = tierForQty(qty);
   const basePrice = tier[productType];
@@ -120,9 +161,96 @@ export function PricingPage() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    setSubmitError(null);
+    setFailedOrder(null);
+
+    // The id is made here (not by the database) so it can also be the dashboard's `key`, and so the insert asks for nothing back: a
+    // logged-out visitor may write a quote but not read it.
+    const quoteId = (orderKey.current ||= newOrderKey());
+    const productLabel = PRODUCT_TYPES.find((p) => p.id === productType).label;
+    const decoration = [
+      embroidery && `Embroidery (${embroiderySize})`,
+      screenPrint && `Screen print (${screenPrintColours} ${screenPrintColours === 1 ? "colour" : "colours"})`,
+      dtg && "DTG",
+    ].filter(Boolean);
+    // The figures go in the text, not in quotes.quoted_price: that column is the firm price staff give.
+    const details = [
+      [
+        "Estimate shown on the pricing page (excl. shipping, customs and packaging):",
+        `Product: ${productLabel}`,
+        `Quantity: ${qty} units`,
+        `Decoration: ${decoration.join(", ") || "none"}`,
+        `Per unit: ${formatGBP(perUnit)}`,
+        `Estimated total: ${formatGBP(total)}`,
+      ].join("\n"),
+      file && `Artwork file: ${file.name} (if it isn't in the website's storage, it still has to be sent)`,
+      form.details.trim(),
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    const order = {
+      v: 1,
+      key: quoteId,
+      kind: "quote",
+      contact: {
+        name: clip(form.name, LIMITS.name),
+        email: form.email.trim(),
+        ...(form.phone.trim() ? { phone: clip(form.phone, 40) } : {}),
+        company: clip(form.company, LIMITS.company),
+      },
+      items: [{ garment: productType, label: productLabel, qty: clampQty(qty) }],
+      message: clip(details, LIMITS.message),
+      source: { page: window.location.pathname },
+    };
+
+    // The site's own database: the quote, then its artwork.
+    let artworkStored = false;
+    async function toSiteDatabase() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      const { error } = await supabase.from("quotes").insert({
+        id: quoteId,
+        customer_id: user?.id ?? null,
+        contact_name: form.name,
+        contact_email: form.email,
+        contact_phone: form.phone || null,
+        company_name: form.company,
+        product_type: productLabel,
+        quantity: qty,
+        details,
+      });
+      // 23505 (the id is taken): an earlier attempt of this very request stored it, which is what we want.
+      if (error && error.code !== "23505") throw error;
+
+      if (file) artworkStored = await uploadQuoteFile(quoteId, file);
+      return true;
+    }
+
+    // Received when either place has it; if only the site's database does, the request stays in the outbox and is sent to the dashboard later.
+    let stored = false;
+    try {
+      const sent = await submitWithMirror(order, isSupabaseConfigured ? toSiteDatabase : null);
+      stored = sent.stored;
+      // Raw Supabase/network messages aren't meant for visitors — keep them in the console.
+      if (!stored) console.error("Quote request failed", sent.mirror?.error || sent.dashboard);
+      else if (sent.mirror && !sent.mirror.ok) console.warn("The quote reached the dashboard but not the site's own database", sent.mirror.error);
+    } catch (err) {
+      console.error("Quote request failed", err);
+    }
+
+    if (stored) {
+      orderKey.current = null;
+      trackQuoteSent("pricing");
+      setArtworkMissing(Boolean(file) && !artworkStored);
+      setSubmitted(true);
+    } else {
+      setFailedOrder(order);
+      setSubmitError("We couldn't send your request just now. Please try again, or email hello@kazimanufacturing.com.");
+    }
     setSubmitting(false);
-    setSubmitted(true);
   }
 
   return (
@@ -283,12 +411,21 @@ export function PricingPage() {
             {/* Quote form */}
             <div className="border-t border-pine/15 bg-bone p-6 md:p-12 lg:border-t-0 lg:border-l">
               {submitted ? (
-                <div className="flex h-full flex-col items-center justify-center py-12 text-center">
+                <div role="status" className="flex h-full flex-col items-center justify-center py-12 text-center">
                   <h3 className="mb-2 font-display text-2xl text-pine">Thank you — quote request sent.</h3>
                   <p className="max-w-sm font-body text-pine-soft">
                     We&rsquo;ve got your details and your estimate. Expect a reply at the email you
                     gave us within 24 hours.
                   </p>
+                  {artworkMissing && (
+                    <p className="mt-4 max-w-sm font-body text-sm text-pine">
+                      Your artwork file didn&rsquo;t upload, though. Please email it to{" "}
+                      <a href="mailto:hello@kazimanufacturing.com" className="underline underline-offset-2 hover:text-moss-deep">
+                        hello@kazimanufacturing.com
+                      </a>
+                      .
+                    </p>
+                  )}
                 </div>
               ) : (
                 <form onSubmit={onSubmit} noValidate className="space-y-5">
@@ -437,6 +574,19 @@ export function PricingPage() {
                     <button type="submit" disabled={submitting} className={filledButton}>
                       {submitting ? "Sending…" : `Submit Quote — ${formatGBP(total)} estimate`}
                     </button>
+                    {submitError && (
+                      <p role="alert" className="mt-3 font-body text-xs text-red-600">
+                        {submitError}
+                        {failedOrder && (
+                          <>
+                            {" "}Or send it as a message:{" "}
+                            <a href={whatsappUrl(failedOrder)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">WhatsApp</a>
+                            {" · "}
+                            <a href={mailtoUrl(failedOrder)} className="underline underline-offset-2">E-mail</a>
+                          </>
+                        )}
+                      </p>
+                    )}
                     <p className="mt-3 font-body text-xs text-pine-soft">No obligation. We reply within 24 hours.</p>
                     <p className="mt-1 font-body text-xs text-pine-soft">
                       By submitting, you agree to our{" "}

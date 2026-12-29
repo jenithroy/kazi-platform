@@ -35,6 +35,8 @@ export function CookieConsentProvider({ children }) {
   function record(choice) {
     setConsent(choice);
     setReopened(false);
+    // Set before first paint by app/layout.js while the bar was still to be answered.
+    document.documentElement.classList.remove("needs-consent");
     try {
       localStorage.setItem(STORAGE_KEY, choice);
     } catch {

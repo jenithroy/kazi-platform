@@ -82,3 +82,14 @@ curl -X POST http://127.0.0.1:54321/functions/v1/quiz-optimizer -H "x-quiz-cron-
 ```
 
 The response says what the run did: `running`, `started`, `suggested`, `waiting_for_review`, `nothing_to_test` or `paused`, and gives the drop-off for each question.
+
+## The welcome popup
+
+Separate from `/quiz`: `app/components/QuizPopup.jsx` asks one question ("Which sounds like you?"), then an email, then shows a next step picked by the answer. The email step is the same for every answer ("Start with 100, not 1,000") and promises that our reply shows how to get from a first sample to 100 pieces. The lead's details quote that line, so send what it says. It copies the behaviour of the popup on blanksbypinkk.com:
+
+- It opens 4 seconds after a page load. Only the cross closes it, not the backdrop or Escape.
+- It comes back on later visits until an email has been sent (`kazi-quiz-done` in localStorage).
+- It stays away for the rest of the visit once someone clicks a product, the bag, the quote form, the Atelier or Create, or types in a form.
+- It does not show on `/quiz`, `/quote`, the tools, account pages or legal pages.
+
+Each email arrives in the dashboard's website orders and in `quotes` as "Popup quiz", with the answer and the page in the details. It asks for no name or quantity, so the name reads "Quiz visitor".

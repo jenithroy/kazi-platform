@@ -21,7 +21,7 @@ const ORDER_VOLUME_FLOOR = {
 };
 
 const inputClass =
-  "rounded-sm border border-pine/15 bg-bone px-3.5 py-3 font-body text-sm text-pine transition-colors focus:border-pine focus:outline-none";
+  "rounded-sm border border-pine/15 bg-white px-3.5 py-2.5 font-body text-sm text-pine transition-colors focus:border-pine focus:outline-none";
 const labelClass = "font-body text-xs font-semibold tracking-[0.04em] text-pine-soft uppercase";
 const errorClass = "font-body text-xs text-red-700";
 
@@ -202,28 +202,25 @@ export function QuoteRequestSection() {
   }
 
   return (
-    <section id="quote" className="bg-paper py-20 lg:py-28">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 md:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-16">
-        <Reveal
-          className="max-w-md lg:sticky"
-          style={{ top: "calc(var(--stripe-height) + var(--nav-height) + 2rem)" }}
-        >
-          <h2 className="m-0 font-display text-3xl leading-[1.2] font-normal text-pine lg:text-[2.75rem]">
+    <section id="quote" className="bg-paper py-14 md:py-20">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+        <Reveal className="mx-auto max-w-[680px] text-center">
+          <h2 className="m-0 text-balance font-display text-3xl leading-[1.2] font-normal text-pine md:text-4xl">
             Tell us what you&rsquo;re making.
           </h2>
         </Reveal>
 
-        <Reveal delay={100} className="rounded-sm border border-pine/8 bg-paper-raised p-6 sm:p-10">
+        <Reveal delay={100} className="mx-auto mt-8 max-w-[680px]">
           {submitted ? (
-            <div role="status" className="py-6">
+            <div role="status" className="py-6 text-center">
               <h3 className="m-0 font-display text-2xl text-pine">Thank you — quote request sent.</h3>
               <p className="mt-3 font-body text-base leading-relaxed text-pine-soft">
                 We&rsquo;ve got your details. Expect a reply at the email you gave us within 24 hours.
               </p>
             </div>
           ) : (
-            <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
-              <div className="grid gap-6 sm:grid-cols-2">
+            <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <label className={labelClass} htmlFor="qr-name">Name</label>
                   <input id="qr-name" {...a11yProps("name")} className={inputClass} type="text" autoComplete="name" value={form.name} onChange={(e) => field("name", e.target.value)} />
@@ -236,7 +233,7 @@ export function QuoteRequestSection() {
                 </div>
               </div>
 
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <label className={labelClass} htmlFor="qr-email">Email</label>
                   <input id="qr-email" {...a11yProps("email")} className={inputClass} type="email" autoComplete="email" value={form.email} onChange={(e) => field("email", e.target.value)} />
@@ -250,7 +247,7 @@ export function QuoteRequestSection() {
                 </div>
               </div>
 
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <label className={labelClass} htmlFor="qr-garment-category">Garment Category</label>
                   <select
@@ -330,11 +327,11 @@ export function QuoteRequestSection() {
                 {fieldError("message")}
               </div>
 
-              <div className="mt-2 flex flex-col items-start gap-3.5">
+              <div className="mt-2 flex flex-col items-center gap-3 text-center">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex h-12 items-center rounded-sm btn-solid px-7 font-body text-sm font-semibold text-bone disabled:cursor-not-allowed disabled:opacity-70"
+                  className="inline-flex h-11 items-center rounded-sm btn-solid px-6 md:h-10 font-body text-sm font-semibold text-bone disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {submitting ? "Sending…" : "Get a Quote"}
                 </button>

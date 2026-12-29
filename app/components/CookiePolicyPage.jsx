@@ -3,7 +3,7 @@ import { LegalPageLayout } from "@/components/LegalPageLayout";
 // DRAFT — describes what the code does: Google Analytics (components/GoogleAnalytics.jsx) loads only
 // after "Accept All"; everything else listed is strictly necessary. If ads or any other
 // third-party script are added later, this page needs revisiting.
-const LAST_UPDATED = "28 December 2026";
+const LAST_UPDATED = "29 December 2026";
 
 const INTRO =
   "Kazi Manufacturing uses Google Analytics cookies only if you agree to them, and doesn't run advertising cookies. This page lists exactly what this site stores in your browser and why, and what the cookie banner's choice does.";
@@ -19,6 +19,7 @@ const SECTIONS = [
           "Shopping bag — the items you've added, so your bag survives a page refresh or a return visit. Strictly necessary for the bag feature to work; stored only in your browser.",
           "Atelier design handoff — when you move from designing a garment in the Atelier to the quote form, your in-progress design is held briefly in your browser so it carries across. Cleared automatically once used.",
           "Cookie banner choice — whether you picked \"Accept All\" or \"Necessary Only\" on the cookie banner, so we don't ask again on your next visit. Strictly necessary for the banner itself to work.",
+          "Welcome popup — once you've sent your email in it, we note that in your browser so it doesn't appear again.",
         ],
       },
       "None of this requires your consent under UK PECR, because it's all necessary for features you've actively chosen to use — none of it is used to track you across sites or build an advertising profile.",
