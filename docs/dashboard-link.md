@@ -35,7 +35,7 @@ Sales > Leads, for a request. Sales, "New from the website", for a paid order, u
 
 | Where | Name | Value |
 |---|---|---|
-| Website (Cloudflare Pages, build-time) | `NEXT_PUBLIC_DASHBOARD_API_URL` | `https://kazimfg.com.np` (origin only, no slash). Unset = the dashboard link is off and the pages say so. |
+| Website (`app/.env.production`, read at build time; a Cloudflare Pages variable would win) | `NEXT_PUBLIC_DASHBOARD_API_URL` | `https://kazimfg.com.np` (origin only, no slash). Unset = the dashboard link is off and the pages say so. |
 | Dashboard Worker (plain var) | `WEBSITE_ORIGINS` | comma list of allowed browser origins. Default: `https://kazimanufacturing.com,https://www.kazimanufacturing.com`. Preview deployments `https://*.kazi-view.pages.dev` are allowed too. |
 | Dashboard Worker (secret) | `SUPABASE_SERVICE_KEY` | already set (the Meta Ads sync uses it) |
 | Dashboard Worker (optional, plain var) | `LOGO_INSTAGRAM_DIRECT` | `off` stops the Worker reading Instagram profile pages at once (an Instagram name then answers 404 with the "couldn't reach Instagram" words). Unset = on. No key is needed. |
