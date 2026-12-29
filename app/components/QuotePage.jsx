@@ -9,6 +9,7 @@ import QtyStepper from "@/components/Atelier/QtyStepper";
 import { GarmentMockup2D } from "@/components/Atelier/GarmentMockup2D";
 import { readQuoteDesigns, clearQuoteDesigns, describeQuoteDesigns } from "@/lib/quote-handoff";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { QUOTE_FILE_ACCEPT, QUOTE_FILE_RULES, canUploadQuoteFile, uploadQuoteFile } from "@/lib/quote-files";
 import { SITE_PHONE, SITE_PHONE_DIGITS } from "@/lib/site";
 import { LIMITS, clampQty, clip, dashboardEnabled, mailtoUrl, newOrderKey, retryOutbox, submitWithMirror, whatsappUrl } from "@/lib/dashboard-orders";
 
@@ -49,9 +50,6 @@ function resolveQuantity({
   return QUANTITY_RANGE_FLOOR[quantityRange] ?? 0;
 }
 
-const FILE_ACCEPT = ".png,.jpg,.jpeg,.pdf,.ai,.psd";
-const ADDITIONAL_FILE_ACCEPT = ".png,.jpg,.jpeg,.pdf,.ai,.psd,.zip,.doc,.docx,.xls,.xlsx,.csv,.txt";
-
 // text-base (16px) below `sm`: iOS Safari zooms the whole page in when a smaller field is focused.
 const inputClass =
   "w-full rounded-sm border border-pine/15 bg-paper px-3.5 py-2.5 font-body text-base text-pine transition-colors focus:border-pine focus:outline-none sm:text-sm";
@@ -91,6 +89,20 @@ function ContactFallback({ order = null }) {
   );
 }
 
+// Shown under a file field when a picked or dropped file is one the site's storage would refuse.
+function RefusedFiles({ names }) {
+  if (!names.length) return null;
+  return (
+    <p role="alert" className={`${errorClass} break-words`}>
+      Not added: {names.join(", ")}. We can take {QUOTE_FILE_RULES} here. Please email anything else to{" "}
+      <a href={`mailto:${CONTACT_EMAIL}`} className={contactLinkClass}>
+        {CONTACT_EMAIL}
+      </a>
+      .
+    </p>
+  );
+}
+
 function validate(form, isHandoff) {
   const errors = {};
   if (!form.name.trim()) errors.name = "Enter your name";
@@ -120,6 +132,8 @@ export function QuotePageForm({
   const [excludedDesignIds, setExcludedDesignIds] = useState(new Set());
   const [file, setFile] = useState(null);
   const [additionalFiles, setAdditionalFiles] = useState([]);
+  const [refused, setRefused] = useState({ artwork: [], additional: [] }); // names of picked files the storage would not take
+  const [notUploaded, setNotUploaded] = useState(null); // { names, reference } when the request was stored but some of its files were not
   const [dragActive, setDragActive] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -171,29 +185,21 @@ export function QuotePageForm({
 
   function handleFiles(fileList) {
     const picked = fileList?.[0];
-    if (picked) setFile(picked);
+    if (!picked) return;
+    const ok = canUploadQuoteFile(picked);
+    if (ok) setFile(picked);
+    setRefused((prev) => ({ ...prev, artwork: ok ? [] : [picked.name] }));
   }
 
   function addAdditionalFiles(fileList) {
     const picked = Array.from(fileList ?? []);
-    if (picked.length) setAdditionalFiles((prev) => [...prev, ...picked]);
+    if (!picked.length) return;
+    setAdditionalFiles((prev) => [...prev, ...picked.filter(canUploadQuoteFile)]);
+    setRefused((prev) => ({ ...prev, additional: picked.filter((f) => !canUploadQuoteFile(f)).map((f) => f.name) }));
   }
 
   function removeAdditionalFile(index) {
     setAdditionalFiles((prev) => prev.filter((_, i) => i !== index));
-  }
-
-  async function uploadQuoteFile(quoteId, f, prefix = "") {
-    const filePath = `${quoteId}/${prefix}${f.name}`;
-    const { error: uploadError } = await supabase.storage.from("design-files").upload(filePath, f);
-    if (uploadError) return;
-    await supabase.from("quote_files").insert({
-      quote_id: quoteId,
-      file_name: f.name,
-      file_path: filePath,
-      file_size: f.size,
-      file_type: f.type,
-    });
   }
 
   async function onSubmit(e) {
@@ -239,7 +245,8 @@ export function QuotePageForm({
 
     // What the dashboard gets: the request in its own words. No files go there (they stay in the site's storage), but their names do, in case the
     // site's database was the one that could not be reached.
-    const artworkNames = [file, ...additionalFiles].filter(Boolean).map((f) => f.name);
+    const files = [file, ...additionalFiles].filter(Boolean);
+    const artworkNames = files.map((f) => f.name);
     const category = form.garmentCategory === "Other" ? form.garmentCategoryOther : form.garmentCategory;
     const order = {
       v: 1,
@@ -262,11 +269,12 @@ export function QuotePageForm({
           : [{ garment: "other", label: isHandoff ? productType : category, qty: clampQty(quantity) }],
       ...(!isHandoff && form.service ? { service: form.service } : {}),
       ...(form.deadline ? { deadline: form.deadline } : {}),
-      message: clip(`${details}${artworkNames.length ? `\n\nArtwork files (kept in the website's storage): ${artworkNames.join(", ")}` : ""}`, LIMITS.message),
+      message: clip(`${details}${artworkNames.length ? `\n\nArtwork files (if they aren't in the website's storage, they still have to be sent): ${artworkNames.join(", ")}` : ""}`, LIMITS.message),
       source: { page: window.location.pathname },
     };
 
-    // The site's own database, exactly as before: the quote, then its files.
+    // The site's own database: the quote, then its files. Files go nowhere else, so when only the dashboard has the request none were kept.
+    const uploaded = new Set();
     async function toSiteDatabase() {
       const {
         data: { user },
@@ -287,9 +295,9 @@ export function QuotePageForm({
       // 23505 (the id is taken): an earlier attempt of this very request stored it, which is what we want.
       if (error && error.code !== "23505") throw error;
 
-      if (file) await uploadQuoteFile(quoteId, file);
+      if (file && (await uploadQuoteFile(quoteId, file))) uploaded.add(file);
       for (let i = 0; i < additionalFiles.length; i++) {
-        await uploadQuoteFile(quoteId, additionalFiles[i], `additional-${i}-`);
+        if (await uploadQuoteFile(quoteId, additionalFiles[i], `additional-${i}-`)) uploaded.add(additionalFiles[i]);
       }
       return true;
     }
@@ -311,6 +319,8 @@ export function QuotePageForm({
       return;
     }
 
+    const missing = files.filter((f) => !uploaded.has(f)).map((f) => f.name);
+    setNotUploaded(missing.length ? { names: missing, reference: quoteId.slice(0, 8) } : null);
     orderKey.current = null;
     setSubmitting(false);
     setFirstName(form.name.trim().split(" ")[0] ?? "");
@@ -327,10 +337,30 @@ export function QuotePageForm({
             <Check size={22} strokeWidth={2} />
           </span>
           <h1 className="mb-3 font-display text-3xl text-pine md:text-4xl">Request received</h1>
-          <p className="mb-10 font-body text-pine-soft">
+          <p className="font-body text-pine-soft">
             Thank you, {firstName}. Our team will review your enquiry and respond within 24 hours.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
+          {notUploaded && (
+            <div role="alert" className="mt-6 rounded-sm border border-red-600/30 bg-red-600/5 p-5 text-left font-body text-sm text-pine">
+              <p>{notUploaded.names.length === 1 ? "This file didn\u2019t upload:" : "These files didn\u2019t upload:"}</p>
+              <ul className="my-2 list-disc space-y-1 pl-5">
+                {notUploaded.names.map((name, i) => (
+                  <li key={`${name}-${i}`} className="break-words">{name}</li>
+                ))}
+              </ul>
+              <p>
+                Please email {notUploaded.names.length === 1 ? "it" : "them"} to{" "}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Files for quote request ${notUploaded.reference}`)}`}
+                  className={contactLinkClass}
+                >
+                  {CONTACT_EMAIL}
+                </a>
+                , quoting reference {notUploaded.reference}.
+              </p>
+            </div>
+          )}
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
             <Link href="/" className="inline-flex items-center gap-2 font-body text-sm text-pine transition-colors hover:text-moss-deep">
               <ArrowLeft size={14} strokeWidth={1.5} /> Return home
             </Link>
@@ -561,7 +591,7 @@ export function QuotePageForm({
                       }}
                       className={`relative rounded-sm border-2 border-dashed p-5 text-center transition-colors ${dragActive ? "border-moss bg-moss/5" : "border-pine/15"}`}
                     >
-                      <input type="file" accept={FILE_ACCEPT} onChange={(e) => handleFiles(e.target.files)} aria-label="Upload artwork file" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+                      <input type="file" accept={QUOTE_FILE_ACCEPT} onChange={(e) => handleFiles(e.target.files)} aria-label="Upload artwork file" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
                       {file ? (
                         <div className="pointer-events-none relative flex items-center justify-center gap-2">
                           <span className="max-w-[220px] truncate font-body text-sm text-pine">{file.name}</span>
@@ -573,21 +603,22 @@ export function QuotePageForm({
                         <div className="pointer-events-none">
                           <Upload className="mx-auto mb-2 text-pine-soft" size={20} strokeWidth={1.5} />
                           <p className="font-body text-sm text-pine">Drop a file or click to upload</p>
-                          <p className="mt-1 font-body text-xs text-pine-soft">PNG, JPG, PDF, AI or PSD</p>
+                          <p className="mt-1 font-body text-xs text-pine-soft">{QUOTE_FILE_RULES}</p>
                         </div>
                       )}
                     </div>
+                    <RefusedFiles names={refused.artwork} />
                   </div>
 
                   <div>
                     <span className={labelClass}>
                       Additional files <span className="text-pine-soft normal-case">(optional)</span>
                     </span>
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-sm border-2 border-dashed border-pine/15 p-4 text-center transition-colors hover:border-pine/40">
+                    <label className="flex cursor-pointer flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-sm border-2 border-dashed border-pine/15 p-4 text-center transition-colors hover:border-pine/40">
                       <input
                         type="file"
                         multiple
-                        accept={ADDITIONAL_FILE_ACCEPT}
+                        accept={QUOTE_FILE_ACCEPT}
                         onChange={(e) => {
                           addAdditionalFiles(e.target.files);
                           e.target.value = "";
@@ -597,7 +628,9 @@ export function QuotePageForm({
                       />
                       <Upload size={18} strokeWidth={1.5} className="text-pine-soft" />
                       <span className="font-body text-sm text-pine">Add your own files</span>
+                      <span className="font-body text-xs text-pine-soft">{QUOTE_FILE_RULES}</span>
                     </label>
+                    <RefusedFiles names={refused.additional} />
                     {additionalFiles.length > 0 && (
                       <ul className="mt-2 space-y-1.5">
                         {additionalFiles.map((f, i) => (
